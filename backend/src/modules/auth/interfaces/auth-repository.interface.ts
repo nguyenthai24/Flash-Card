@@ -62,7 +62,7 @@ export interface IAuthRepository {
     provider: OAuthAccountRecord['provider'],
     providerId: string,
   ): Promise<AuthUserRecord | null>;
-  create(data: CreateAuthUserData): Promise<AuthUserRecord>;
+  create(data: CreateAuthUserData): Promise<any>;
   update(id: string, data: AuthUserUpdate): Promise<AuthUserRecord | null>;
   consumeVerificationToken(
     email: string,

@@ -7,10 +7,8 @@ import { AuthUserRecord } from '../auth/interfaces/auth-repository.interface';
 export class MailService {
   constructor(private mailerService: MailerService) {}
 
-  async sendUserConfirmation(user: AuthUserRecord | null, token: string) {
-    console.log('User', user);
-    console.log(token);
-    const url = `example.com/auth/confirm?token=${token}`;
+  async sendUserConfirmation(user: AuthUserRecord | null, code: string) {
+    const url = `example.com/auth/confirm?token=${code}`;
 
     await this.mailerService.sendMail({
       to: user?.email,
@@ -21,6 +19,7 @@ export class MailService {
         // ✏️ filling curly brackets with content
         // name: user.name,
         url,
+        code: code,
       },
     });
   }

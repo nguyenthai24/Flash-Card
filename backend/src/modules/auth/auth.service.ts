@@ -25,7 +25,7 @@ import {
   IAuthRepository,
   OAuthAccountRecord,
 } from './interfaces/auth-repository.interface';
-import { AuthEmailService } from './auth-email.service';
+// import { AuthEmailService } from './auth-email.service';
 import { RegisterDto } from './dto/request/register.dto';
 import { generateOTP } from '@/utils';
 import { FIVE_MINUTE, REDIS_KEY } from '@/infrastructure/redis/redis.constants';
@@ -63,14 +63,12 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly config: ConfigService,
     private readonly redis: RedisService,
-    private readonly emailService: AuthEmailService,
+    // private readonly emailService: AuthEmailService,
     private readonly mailService: MailService,
   ) {}
 
   async register(dto: RegisterDto): Promise<any> {
     const email = dto.email?.trim();
-
-    console.log(111111111, email);
 
     if (!email) {
       throw new BadRequestException({
@@ -87,7 +85,6 @@ export class AuthService {
     const userExists = await this.authRepository.findByEmail(email);
 
     if (userExists) {
-      console.log('234');
       throw new ConflictException({
         message: 'Người dùng này đã tồn tại.',
       });
@@ -103,12 +100,16 @@ export class AuthService {
         email: email,
         password: await argon2.hash(dto.password),
       });
-      console.log('User created:', user);
+
+      console.log('Created user:', user);
+
       // Gửi mã OTP đến email
       await this.mailService.sendUserConfirmation(user, otp);
 
       return {
-        data: user ?? null,
+        data: {
+          email: user.email,
+        },
         message:
           'Tài khoản đã được tạo. Vui lòng nhập mã OTP đã gửi đến email.',
       };
@@ -166,7 +167,7 @@ export class AuthService {
     });
     await this.redis.set(cooldownKey, true, RESEND_COOLDOWN_SECONDS);
     try {
-      await this.emailService.sendVerificationCode(email, token);
+      // await this.emailService.sendVerificationCode(email, token);
     } catch (error) {
       if (!(error instanceof ServiceUnavailableException)) throw error;
       this.logger.error('Verification code email resend failed.');
@@ -373,7 +374,7 @@ export class AuthService {
         ),
       });
       try {
-        await this.emailService.sendPasswordResetEmail(user.email, token);
+        // await this.emailService.sendPasswordResetEmail(user.email, token);
       } catch (error) {
         if (!(error instanceof ServiceUnavailableException)) throw error;
         this.logger.error('Password reset email delivery failed.');

@@ -7,7 +7,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { AUTH_REPOSITORY } from '@/common/constants/repository.constant';
 import { User, UserSchema } from '../users/schemas/user.schemas';
 import { AuthController } from './auth.controller';
-import { AuthEmailService } from './auth-email.service';
+// import { AuthEmailService } from './auth-email.service';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { AuthRepository } from './repositories/auth.repository';
@@ -46,7 +46,7 @@ import { MailModule } from '../mail/mail.module';
   controllers: [AuthController],
   providers: [
     AuthService,
-    AuthEmailService,
+    // AuthEmailService,
     AuthRepository,
     JwtAuthGuard,
     { provide: AUTH_REPOSITORY, useExisting: AuthRepository },

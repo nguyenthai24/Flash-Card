@@ -35,8 +35,9 @@ export class User extends BaseEntity {
 
   @Prop({
     select: false,
+    required: true,
   })
-  password?: string;
+  password!: string;
 
   @Prop({
     default:
