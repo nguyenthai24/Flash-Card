@@ -17,10 +17,10 @@ import type { Request, Response } from 'express';
 
 import { CurrentUser } from '@/common/decorators/current-user.decorator';
 import {
-  EmailDto,
   ResetPasswordDto,
   VerifyEmailDto,
   TokenDto,
+  ResendVerificationDto,
 } from './dto/request/token.dto';
 import { LoginDto } from './dto/request/login.dto';
 import { RegisterDto } from './dto/request/register.dto';
@@ -51,7 +51,7 @@ export class AuthController {
   @Post('auth/login')
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @ApiOperation({ summary: 'Sign in and set httpOnly session cookies' })
+  @ApiOperation({ summary: 'Đăng nhập và thiết lập cookie phiên httpOnly' })
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) response: Response,
@@ -71,7 +71,7 @@ export class AuthController {
   }
 
   @Post('auth/refresh')
-  @ApiOperation({ summary: 'Rotate the refresh token cookie' })
+  @ApiOperation({ summary: 'Làm mới cookie token truy cập' })
   async refresh(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
@@ -91,7 +91,7 @@ export class AuthController {
 
   @Post('auth/logout')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Revoke the current session' })
+  @ApiOperation({ summary: 'Đăng xuất và xóa cookie phiên' })
   async logout(
     @CurrentUser() user: { sub: string },
     @Req() request: Request,
@@ -115,7 +115,7 @@ export class AuthController {
 
   @Get('auth/me')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Get the authenticated user profile' })
+  @ApiOperation({ summary: 'Lấy thông tin người dùng đã xác thực' })
   me(@CurrentUser() user: { sub: string }) {
     return this.authService.getProfile(user.sub);
   }
@@ -132,20 +132,20 @@ export class AuthController {
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 3, ttl: 60_000 } })
   @ApiOperation({ summary: 'Gửi lại mã OTP xác minh email' })
-  resendVerification(@Body() dto: EmailDto) {
+  resendVerification(@Body() dto: ResendVerificationDto) {
     return this.authService.resendVerification(dto.email);
   }
 
   @Post('auth/forgot-password')
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 3, ttl: 60_000 } })
-  @ApiOperation({ summary: 'Send a password reset link when the email exists' })
-  forgotPassword(@Body() dto: EmailDto) {
+  @ApiOperation({ summary: 'Yêu cầu đặt lại mật khẩu' })
+  forgotPassword(@Body() dto: ResendVerificationDto) {
     return this.authService.requestPasswordReset(dto.email);
   }
 
   @Post('auth/reset-password')
-  @ApiOperation({ summary: 'Reset a password with a one-time token' })
+  @ApiOperation({ summary: 'Đặt lại mật khẩu bằng mã OTP' })
   resetPassword(@Body() dto: ResetPasswordDto) {
     return this.authService.resetPassword(
       dto.token,
@@ -155,12 +155,13 @@ export class AuthController {
   }
 
   @Get('auth/oauth/providers')
-  @ApiOperation({ summary: 'List configured OAuth providers' })
+  @ApiOperation({ summary: 'Liệt kê các nhà cung cấp OAuth đã cấu hình' })
   oauthProviders() {
     return { data: this.authService.getConfiguredOAuthProviders() };
   }
 
   @Get('oauth/:provider')
+  @ApiOperation({ summary: 'Bắt đầu quá trình OAuth với nhà cung cấp' })
   startOAuth(@Req() request: Request, @Res() response: Response): void {
     const rawProvider = request.params.provider;
     const provider = this.parseProvider(

@@ -8,6 +8,7 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
+  NotFoundException,
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -28,14 +29,19 @@ import {
 // import { AuthEmailService } from './auth-email.service';
 import { RegisterDto } from './dto/request/register.dto';
 import { generateOTP } from '@/utils';
-import { FIVE_MINUTE, REDIS_KEY } from '@/infrastructure/redis/redis.constants';
+import {
+  FIVE_MINUTE,
+  REDIS_KEY,
+  TEN_MINUTE,
+} from '@/infrastructure/redis/redis.constants';
 import { MailService } from '../mail/mail.service';
 
 const VERIFICATION_CODE_TTL_MS = 10 * 60 * 1000;
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
-const RESEND_COOLDOWN_SECONDS = 45;
+// const RESEND_COOLDOWN_SECONDS = 45;
 const LOGIN_LOCK_THRESHOLD = 5;
 const LOGIN_LOCK_MS = 15 * 60 * 1000;
+const RESEND_COOLDOWN_SECONDS = 60;
 
 type OAuthProvider = OAuthAccountRecord['provider'];
 type AccessClaims = {
@@ -67,6 +73,7 @@ export class AuthService {
     private readonly mailService: MailService,
   ) {}
 
+  // Đăng ký người dùng mới
   async register(dto: RegisterDto): Promise<any> {
     const email = dto.email?.trim();
 
@@ -92,16 +99,14 @@ export class AuthService {
 
     const otp = generateOTP();
 
-    const verificationKey = REDIS_KEY.VERIFICATION(email.trim().toLowerCase());
-    await this.redis.set(verificationKey, otp, FIVE_MINUTE);
+    const verificationKey = REDIS_KEY.VERIFICATION(email.trim());
+    await this.redis.set(verificationKey, otp, TEN_MINUTE);
 
     try {
       const user = await this.authRepository.create({
         email: email,
         password: await argon2.hash(dto.password),
       });
-
-      console.log('Created user:', user);
 
       // Gửi mã OTP đến email
       await this.mailService.sendUserConfirmation(user, otp);
@@ -126,28 +131,45 @@ export class AuthService {
     }
   }
 
-  async verifyEmail(
-    emailInput: string,
-    code: string,
-  ): Promise<{ data: null; message: string }> {
-    const consumed = await this.authRepository.consumeVerificationToken(
-      emailInput.trim().toLowerCase(),
-      this.hash(code),
-      new Date(),
-    );
-    if (!consumed) {
+  // Xác minh email bằng mã OTP
+  async verifyEmail(email: string, code: string): Promise<any> {
+    // Xác minh otp
+
+    const verificationKey = REDIS_KEY.VERIFICATION(email.trim());
+    const storedOtp = await this.redis.get(verificationKey);
+
+    if (storedOtp !== code) {
       throw new BadRequestException({
-        error_code: ErrorCode.INVALID_VERIFICATION_CODE,
         message: 'Mã OTP không hợp lệ hoặc đã hết hạn.',
       });
     }
+
+    // Xác minh email trong cơ sở dữ liệu
+    const user = await this.authRepository.findByEmail(email);
+    if (!user) {
+      throw new NotFoundException({
+        message: 'Người dùng không tồn tại.',
+      });
+    }
+
+    if (user.email_verified_at) {
+      throw new BadRequestException({
+        message: 'Email đã được xác minh trước đó.',
+      });
+    }
+
+    await this.authRepository.update(user.id, {
+      email_verified_at: new Date(),
+    });
+
+    // Xóa mã OTP khỏi Redis sau khi xác minh thành công
+    await this.redis.delete(verificationKey);
+
     return { data: null, message: 'Email đã được xác minh thành công.' };
   }
 
-  async resendVerification(
-    emailInput: string,
-  ): Promise<{ data: null; message: string }> {
-    const email = emailInput.trim().toLowerCase();
+  async resendVerification(emailInput: string): Promise<any> {
+    const email = emailInput.trim();
     const response = {
       data: null,
       message: 'Nếu tài khoản cần xác minh, mã OTP sẽ được gửi đến email.',
@@ -155,24 +177,30 @@ export class AuthService {
     const user = await this.authRepository.findByEmail(email);
     if (!user || user.email_verified_at) return response;
 
-    const cooldownKey = `auth:verification-cooldown:${this.hash(email)}`;
-    if (await this.redis.exists(cooldownKey)) return response;
+    const cooldownKey = `flashcard:auth:verification-resend:${email}`;
 
-    const token = this.createVerificationCode();
-    await this.authRepository.update(user.id, {
-      verification_token_hash: this.hash(token),
-      verification_token_expires_at: new Date(
-        Date.now() + VERIFICATION_CODE_TTL_MS,
-      ),
-    });
-    await this.redis.set(cooldownKey, true, RESEND_COOLDOWN_SECONDS);
-    try {
-      // await this.emailService.sendVerificationCode(email, token);
-    } catch (error) {
-      if (!(error instanceof ServiceUnavailableException)) throw error;
-      this.logger.error('Verification code email resend failed.');
+    const acquired = await this.redis.setIfNotExists(
+      cooldownKey,
+      1,
+      RESEND_COOLDOWN_SECONDS,
+    );
+
+    if (!acquired) {
+      throw new BadRequestException({
+        message: 'Vui lòng chờ trước khi yêu cầu gửi lại mã OTP.',
+      });
     }
-    return response;
+
+    const otp = generateOTP();
+    const verificationKey = REDIS_KEY.VERIFICATION(email);
+    await this.redis.set(verificationKey, otp, TEN_MINUTE);
+
+    await this.mailService.sendUserConfirmation(user, otp);
+
+    return {
+      data: null,
+      message: 'Mã OTP đã được gửi lại thành công',
+    };
   }
 
   async login(
@@ -783,9 +811,9 @@ export class AuthService {
     return this.config.getOrThrow<string>('jwt.refreshSecret');
   }
 
-  private createVerificationCode(): string {
-    return randomInt(0, 1_000_000).toString().padStart(6, '0');
-  }
+  // private createVerificationCode(): string {
+  //   return randomInt(0, 1_000_000).toString().padStart(6, '0');
+  // }
 
   private createOneTimeToken(): string {
     return randomBytes(32).toString('hex');

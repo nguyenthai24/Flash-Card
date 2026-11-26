@@ -39,6 +39,7 @@ export default tseslint.config(
       '@typescript-eslint/no-unsafe-argument': 'off',
       '@typescript-eslint/no-empty-object-type': 'off',
       'no-useless-catch': 'off',
+      '@typescript-eslint/require-await': 'off',
     },
   },
 );

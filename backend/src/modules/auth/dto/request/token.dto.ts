@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
   IsString,
@@ -6,7 +7,11 @@ import {
   MinLength,
 } from 'class-validator';
 
-export class EmailDto {
+export class ResendVerificationDto {
+  @ApiProperty({
+    example: 'example@gmail.com',
+    description: 'User email address',
+  })
   @IsEmail()
   email: string;
 }
@@ -17,11 +22,19 @@ export class TokenDto {
 }
 
 export class VerifyEmailDto {
+  @ApiProperty({
+    example: 'example@gmail.com',
+    description: 'User email address',
+  })
   @IsEmail()
   email: string;
 
+  @ApiProperty({
+    example: '123456',
+    description: 'Verification code sent to the user email',
+  })
   @IsString()
-  @Matches(/^\d{6}$/)
+  @Matches(/^\d{6}$/, { message: 'Mã OTP phải gồm 6 chữ số.' })
   code: string;
 }
 
