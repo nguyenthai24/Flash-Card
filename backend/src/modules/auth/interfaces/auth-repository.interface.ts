@@ -29,7 +29,8 @@ export interface AuthUserRecord {
   password_reset_token_expires_at?: Date;
   refresh_sessions: AuthSessionRecord[];
   failed_login_attempts: number;
-  locked_until?: Date | null;
+  // locked_until?: Date | null;
+  must_reset_password: boolean;
   token_version: number;
   oauth_accounts: OAuthAccountRecord[];
 }

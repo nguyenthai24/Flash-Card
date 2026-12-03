@@ -96,8 +96,8 @@ export class User extends BaseEntity {
   @Prop({ default: 0 })
   failed_login_attempts!: number;
 
-  @Prop({ type: Date, default: null, select: false })
-  locked_until?: Date | null;
+  @Prop({ type: Boolean, default: false, select: false })
+  must_reset_password!: boolean;
 
   @Prop({ default: 0 })
   token_version!: number;

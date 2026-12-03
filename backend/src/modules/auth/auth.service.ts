@@ -207,91 +207,122 @@ export class AuthService {
     emailInput: string,
     password: string,
     rememberMe: boolean,
-  ): Promise<{
-    data: ReturnType<AuthService['toPublicUser']>;
-    accessToken: string;
-    refreshToken: string;
-    refreshCookieMaxAge?: number;
-  }> {
-    const user = await this.authRepository.findByEmail(
-      emailInput.trim().toLowerCase(),
-    );
-    const now = Date.now();
-    if (user?.locked_until && user.locked_until.getTime() > now) {
-      throw this.authError(
-        'ACCOUNT_TEMPORARILY_LOCKED',
-        'Tài khoản tạm khóa do đăng nhập sai nhiều lần. Vui lòng thử lại sau.',
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    }
+  ): Promise<any> {
+    const email = emailInput.trim();
 
+    const user = await this.authRepository.findByEmail(email);
     let passwordMatches = false;
+
     if (user?.password) {
-      try {
-        passwordMatches = await argon2.verify(user.password, password);
-      } catch {
-        passwordMatches = false;
-      }
+      passwordMatches = await argon2.verify(user.password, password);
     }
 
     if (!user || !passwordMatches) {
       if (user) {
+        if (user.must_reset_password)
+          throw new BadRequestException({
+            message: 'Yêu cầu đặt lại mật khẩu.',
+            errorCode: ErrorCode.MUST_RESET_PASSWORD,
+          });
+
         const attempts = user.failed_login_attempts + 1;
         await this.authRepository.update(user.id, {
-          failed_login_attempts:
-            attempts >= LOGIN_LOCK_THRESHOLD ? 0 : attempts,
-          locked_until:
-            attempts >= LOGIN_LOCK_THRESHOLD
-              ? new Date(now + LOGIN_LOCK_MS)
-              : undefined,
+          failed_login_attempts: attempts,
         });
       }
-      throw this.authError(
-        'INVALID_CREDENTIALS',
-        'Email hoặc mật khẩu chưa chính xác.',
-        HttpStatus.UNAUTHORIZED,
-      );
+      throw new BadRequestException({
+        message:
+          'Bạn còn' +
+          (LOGIN_LOCK_THRESHOLD - (user?.failed_login_attempts || 0)) +
+          ' lần thử.',
+        data: {
+          attempts: user?.failed_login_attempts || 0,
+        },
+      });
     }
 
     if (!user.email_verified_at) {
       throw new ForbiddenException({
-        code: 'EMAIL_NOT_VERIFIED',
+        code: ErrorCode.EMAIL_NOT_VERIFIED,
         message: 'Vui lòng xác minh email trước khi đăng nhập.',
       });
     }
 
-    const sid = randomUUID();
-    const refreshExpiresIn = rememberMe ? '30d' : '7d';
-    const refreshExpiry = new Date(
-      now + (rememberMe ? 30 : 7) * 24 * 60 * 60 * 1000,
-    );
-    const refreshToken = await this.jwtService.signAsync(
-      { sub: user.id, sid, ver: user.token_version, type: 'refresh' },
-      { secret: this.refreshSecret(), expiresIn: refreshExpiresIn },
-    );
-    await this.authRepository.update(user.id, {
-      failed_login_attempts: 0,
-      locked_until: undefined,
-      refresh_sessions: [
-        ...user.refresh_sessions.filter(
-          (session) => session.expiresAt.getTime() > now,
-        ),
-        {
-          id: sid,
-          tokenHash: this.hash(refreshToken),
-          expiresAt: refreshExpiry,
-          rememberMe,
-        },
-      ],
-    });
-
-    const accessToken = await this.signAccessToken(user, sid);
-    return {
-      data: this.toPublicUser(user),
-      accessToken,
-      refreshToken,
-      refreshCookieMaxAge: rememberMe ? 30 * 24 * 60 * 60 * 1000 : undefined,
-    };
+    return true;
+    // const user = await this.authRepository.findByEmail(
+    //   emailInput.trim().toLowerCase(),
+    // );
+    // const now = Date.now();
+    // if (user?.locked_until && user.locked_until.getTime() > now) {
+    //   throw this.authError(
+    //     'ACCOUNT_TEMPORARILY_LOCKED',
+    //     'Tài khoản tạm khóa do đăng nhập sai nhiều lần. Vui lòng thử lại sau.',
+    //     HttpStatus.TOO_MANY_REQUESTS,
+    //   );
+    // }
+    // let passwordMatches = false;
+    // if (user?.password) {
+    //   try {
+    //     passwordMatches = await argon2.verify(user.password, password);
+    //   } catch {
+    //     passwordMatches = false;
+    //   }
+    // }
+    // if (!user || !passwordMatches) {
+    //   if (user) {
+    //     const attempts = user.failed_login_attempts + 1;
+    //     await this.authRepository.update(user.id, {
+    //       failed_login_attempts:
+    //         attempts >= LOGIN_LOCK_THRESHOLD ? 0 : attempts,
+    //       locked_until:
+    //         attempts >= LOGIN_LOCK_THRESHOLD
+    //           ? new Date(now + LOGIN_LOCK_MS)
+    //           : undefined,
+    //     });
+    //   }
+    //   throw this.authError(
+    //     'INVALID_CREDENTIALS',
+    //     'Email hoặc mật khẩu chưa chính xác.',
+    //     HttpStatus.UNAUTHORIZED,
+    //   );
+    // }
+    // if (!user.email_verified_at) {
+    //   throw new ForbiddenException({
+    //     code: 'EMAIL_NOT_VERIFIED',
+    //     message: 'Vui lòng xác minh email trước khi đăng nhập.',
+    //   });
+    // }
+    // const sid = randomUUID();
+    // const refreshExpiresIn = rememberMe ? '30d' : '7d';
+    // const refreshExpiry = new Date(
+    //   now + (rememberMe ? 30 : 7) * 24 * 60 * 60 * 1000,
+    // );
+    // const refreshToken = await this.jwtService.signAsync(
+    //   { sub: user.id, sid, ver: user.token_version, type: 'refresh' },
+    //   { secret: this.refreshSecret(), expiresIn: refreshExpiresIn },
+    // );
+    // await this.authRepository.update(user.id, {
+    //   failed_login_attempts: 0,
+    //   locked_until: undefined,
+    //   refresh_sessions: [
+    //     ...user.refresh_sessions.filter(
+    //       (session) => session.expiresAt.getTime() > now,
+    //     ),
+    //     {
+    //       id: sid,
+    //       tokenHash: this.hash(refreshToken),
+    //       expiresAt: refreshExpiry,
+    //       rememberMe,
+    //     },
+    //   ],
+    // });
+    // const accessToken = await this.signAccessToken(user, sid);
+    // return {
+    //   data: this.toPublicUser(user),
+    //   accessToken,
+    //   refreshToken,
+    //   refreshCookieMaxAge: rememberMe ? 30 * 24 * 60 * 60 * 1000 : undefined,
+    // };
   }
 
   async refresh(rawToken: string | undefined): Promise<{

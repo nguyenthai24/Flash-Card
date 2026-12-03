@@ -165,7 +165,7 @@ export class AuthRepository implements IAuthRepository {
       // password_reset_token_expires_at: user.password_reset_token_expires_at,
       refresh_sessions: user.refresh_sessions ?? [],
       failed_login_attempts: user.failed_login_attempts ?? 0,
-      locked_until: user.locked_until,
+      must_reset_password: user.must_reset_password ?? false,
       token_version: user.token_version ?? 0,
       oauth_accounts: user.oauth_accounts ?? [],
     };

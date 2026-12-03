@@ -20,6 +20,8 @@ export enum ErrorCode {
   TOKEN_EXPIRED = 200004,
   REFRESH_TOKEN_REUSED = 200005,
   INVALID_VERIFICATION_CODE = 200006,
+  MUST_RESET_PASSWORD = 200007,
+  EMAIL_NOT_VERIFIED = 200008,
 
   // ==========================================
   // USERS: 300000 - 399999
