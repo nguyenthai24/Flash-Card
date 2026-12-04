@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { setupSwagger } from './common/swagger/swagger';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -8,11 +9,16 @@ import { ResponseInterceptor } from './common/interceptors/response.interceptor'
 import { ErrorCode } from './common/exceptions/error-code.enum';
 import helmet from 'helmet';
 import { ConfigService } from '@nestjs/config';
+import cookieParser from 'cookie-parser';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.setGlobalPrefix('api');
   app.use(helmet());
+
+  app.use(cookieParser());
+  app.set('trust proxy', 1); // khi chạy sau Nginx để req.ip là IP thật
+  app.enableCors({ origin: process.env.CLIENT_ORIGIN, credentials: true });
 
   const config = app.get(ConfigService);
   const frontendOrigins = (
