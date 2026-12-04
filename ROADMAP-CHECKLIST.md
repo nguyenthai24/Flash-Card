@@ -69,8 +69,8 @@
 
 ## 3. Trang chủ & Onboarding (bám aioenglish)
 
-- [ ] Landing page công khai: hero ("Tiếng Anh dễ nhớ, vui hơn"), lợi ích, cách học, CTA đăng ký
-- [ ] Mục demo 1 thẻ lật ngay trên landing (không cần đăng nhập)
+- [x] Landing page công khai: hero, giới thiệu cách học, CTA đăng ký và khám phá bài học
+- [x] Mục demo 1 thẻ lật ngay trên landing (không cần đăng nhập)
 - [ ] Onboarding sau đăng ký (3 bước):
   - [ ] Chọn trình độ (mới bắt đầu / cơ bản / trung cấp)
   - [ ] Chọn mục tiêu (giao tiếp, công việc, thi cử…)
@@ -93,6 +93,7 @@
 - [ ] Seed ít nhất 1 khoá, 5–10 unit, 15–20 từ/unit (nội dung tự biên soạn)
 
 ### 4.2 🅵 Giao diện
+- [ ] Bản mẫu hiện có tại `/units`: 3 Unit tự biên soạn, tìm kiếm và xem thẻ; chưa có API, tiến độ hay dữ liệu đầy đủ như bên dưới.
 - [ ] Trang danh sách Unit: lưới thẻ có số Unit, câu EN đậm, nghĩa VI nhạt, thanh tiến độ
 - [ ] Trạng thái Unit: khoá / đang học / hoàn thành (huy hiệu)
 - [ ] Trang chi tiết Unit: mô tả, danh sách từ, nút "Bắt đầu học"
@@ -241,3 +242,86 @@
 - Chỉ tham khảo **cấu trúc** (học theo Unit, câu ví dụ có dịch, nút nghe, tiến độ).
 - Tự viết nội dung bài học, câu ví dụ, âm thanh và hình minh hoạ; không sao chép nội dung, logo, mascot hay ảnh của họ.
 - Tên thương hiệu, màu chủ đạo (sage), font và bố cục đã khác biệt; giữ nguyên hướng này.
+
+## 16. Thống kê giao diện tham khảo AIO English
+
+> Khảo sát ngày 04/12/2026 bằng tài khoản được chia sẻ: đã xem trang chủ, 10 mục trên điều hướng, cài đặt, trang con gõ câu và từ vựng. Đây là danh sách các thành phần/tính năng **thấy trên giao diện**, không khẳng định đã kiểm thử nghiệp vụ hay đã bao phủ mọi trang con, modal và trạng thái. Các ô dưới đây là việc cần đánh giá/cắt UI cho FlashCard, không có nghĩa FlashCard đã có tính năng. Thiết kế, nội dung, logo và hình ảnh phải tự tạo.
+>
+> Phạm vi thực hiện theo yêu cầu mới: **cắt giao diện, chia feature/component; xử lý React, dữ liệu và API do người dùng thực hiện**. Các mục có thể trùng roadmap phía trên được giữ để đối chiếu khi cắt UI.
+
+> Đợt UI mẫu: đã dựng khung và màn hình tổng quan cho các nhóm tại `/workspace` (luyện câu, từ vựng, ngữ pháp, từ điển, phát âm, đọc & dịch, video, tiến độ, lộ trình, góp ý, cài đặt). Nội dung/số liệu là minh họa, các điều khiển chưa kết nối được vô hiệu hóa. Các checklist chi tiết bên dưới vẫn để mở vì chưa có đầy đủ màn hình con và nghiệp vụ.
+
+### 16.1 Khung chung và trang chủ
+
+- [ ] Sidebar điều hướng học tập, tiến độ, lộ trình, ý tưởng; truy cập cài đặt và chỉ báo chuỗi ngày.
+- [ ] Dashboard: lời chào, lối tắt các kiểu học, kế hoạch/bài đã hoàn thành hôm nay và học vượt.
+- [ ] Mục tiêu hằng ngày, tổng quan lộ trình theo chương, lối tắt bài kiểm tra.
+- [ ] Bảng xếp hạng XP tháng và bảng tin; điều khiển quyền riêng tư tương ứng.
+- [ ] Nút tiện ích chung; cần khảo sát nội dung bên trong.
+
+### 16.2 Học qua gõ câu
+
+- [ ] Trang danh mục: tiếp tục học, lộ trình theo cấp A1–C1, tiến độ, nhóm bộ câu theo tình huống đời sống và công việc.
+- [ ] Trang cấp học: chương có thể mở/đóng, danh sách bài, bài ôn tập, trạng thái và tiến độ theo độ khó.
+- [ ] Màn chọn cách học: mặc định nghe rồi gõ, luyện nghe, luyện nghe và nói.
+- [ ] Chọn độ khó: cơ bản (từ → mảnh câu → câu), trung cấp (từ → câu), nâng cao (câu).
+- [ ] Màn làm bài, phản hồi khi gõ và kết quả: cần khảo sát trực tiếp trước khi chốt chi tiết UI.
+
+### 16.3 Từ vựng và ôn tập
+
+- [ ] Danh mục bộ đề xuất và từ vựng của tôi; bộ theo chủ đề, cấp độ, mục tiêu thi; số từ và tiến độ.
+- [ ] Trang bộ từ: chia cấp, số từ, tiến độ, bắt đầu/tiếp tục học.
+- [ ] Tổng quan cá nhân: số từ đã thêm/chưa học/đã học, tạo từ, bắt đầu học.
+- [ ] Ôn từ đến hạn: thẻ hiện nghĩa và bốn mức đánh giá kèm khoảng ôn dự kiến.
+- [ ] Kho ôn ngắt quãng, danh sách cần học lại, sửa/tạm ẩn/xoá thẻ.
+- [ ] Thư viện từ, tạo danh sách, tìm và lọc theo cấp độ, luyện tập, xem thêm.
+- [ ] Màn học từ chi tiết, tạo/sửa thẻ và các trạng thái lỗi/rỗng: cần khảo sát thêm.
+
+### 16.4 Ngữ pháp
+
+- [ ] Danh mục theo lộ trình hoặc ngữ pháp cốt lõi, cấp học và các nhóm bài.
+- [ ] Trang chi tiết lý thuyết, ví dụ, bài tập và kết quả: cần khảo sát thêm.
+
+### 16.5 Từ điển và phát âm
+
+- [ ] Từ điển: ô tìm/tra từ, trạng thái trống; có giới thiệu nghe phát âm, ví dụ, so sánh hai từ.
+- [ ] Giao diện kết quả tra và so sánh từ: cần khảo sát thêm; nguồn từ điển cần có quyền sử dụng.
+- [ ] Phát âm: chọn giọng Anh-Anh/Anh-Mỹ, lộ trình luyện và bảng âm; nhóm nguyên âm, nguyên âm đôi, phụ âm, âm cuối; nút nghe từng âm.
+- [ ] Chi tiết luyện âm và khả năng chấm giọng: chưa xác minh.
+
+### 16.6 Đọc và dịch
+
+- [ ] Danh mục dịch từng câu ngẫu nhiên/theo bài và dịch đoạn văn, tiếp tục bài đang làm.
+- [ ] Đọc báo song ngữ, danh sách theo nguồn/chủ đề và thao tác dán link bài báo.
+- [ ] Khu bài của tôi: tạo bài bằng AI hoặc dán văn bản; danh sách bài báo đã tạo.
+- [ ] Lỗi hay gặp, bài đã làm gần đây và xem các lần làm bài.
+- [ ] Màn làm bài, dịch hai chiều và chấm bản dịch: mới thấy giới thiệu, cần khảo sát chi tiết.
+
+### 16.7 Video luyện tập
+
+- [ ] Thư viện video: tìm video/kênh, lọc chủ đề và độ khó, khám phá, danh sách kênh và thêm kênh.
+- [ ] Video đang học, tiến độ/nghe tiếp, video của tôi và dán link YouTube.
+- [ ] Bốn chế độ được giới thiệu: nghe chép chính tả, nghe nói lại, trắc nghiệm và phụ đề song ngữ.
+- [ ] Player và màn làm bài từng chế độ: cần khảo sát chi tiết; dùng nội dung có quyền.
+
+### 16.8 Tiến độ, bạn bè và lộ trình
+
+- [ ] Trang tiến độ: kế hoạch hôm nay, lộ trình, hồ sơ/XP, thống kê tuần và mục tiêu ngày.
+- [ ] Bạn bè: tìm theo ID, danh sách/gợi ý kết bạn, link mời và lối vào bảng tin.
+- [ ] Lộ trình: chọn cấp, mục tiêu cuối và mục tiêu ngày; mục lục chương, các bài và tiến độ; danh sách bài bỏ qua.
+- [ ] Lối vào kiểm tra xếp lớp; chi tiết bài kiểm tra, hồ sơ công khai và tương tác bạn bè cần khảo sát thêm.
+
+### 16.9 Ý tưởng và cài đặt
+
+- [ ] Ý tưởng: form tên/mô tả, danh sách của tôi, sắp xếp theo bình chọn/mới và lọc trạng thái.
+- [ ] Hồ sơ và bạn bè: tên, ảnh, ID, link mời, danh sách chặn.
+- [ ] Trình độ và mục tiêu: loại chứng chỉ/trình độ hiện tại, kiểm tra xếp lớp, thời lượng học và cấp muốn đạt.
+- [ ] Giọng đọc/IPA Anh-Anh hoặc Anh-Mỹ; giao diện sáng/tối/hệ thống, giảm chuyển động, âm gõ phím.
+- [ ] Riêng tư: cho phép gửi nội dung cho AI, cách hiện trên bảng tin, ẩn bảng xếp hạng/trạng thái online, tải dữ liệu.
+- [ ] Tài khoản: đăng xuất, đăng xuất thiết bị khác và xoá tài khoản; cần thiết kế xác nhận an toàn riêng.
+
+### 16.10 Chưa xác minh
+
+- [ ] Kiểm tra toàn bộ modal, menu phụ, trạng thái tải/rỗng/lỗi và responsive từng màn hình.
+- [ ] Kiểm tra luồng bài học, trạng thái kết quả, onboarding, thanh toán/gói trả phí và các quyền theo tài khoản.
+- [ ] Phân biệt tính năng có trên website tham khảo với tính năng chỉ là đề xuất trong roadmap FlashCard.

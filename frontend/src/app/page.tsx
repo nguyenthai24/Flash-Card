@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { LoginScreen } from '~/features/auth/login';
+import { HomeScreen } from '~/features/learning/components/HomeScreen';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Đăng nhập | FlashCard' },
-  description: 'Tiếp tục hành trình học tiếng Anh cùng FlashCard.',
+  title: { absolute: 'FlashCard | Học tiếng Anh mỗi ngày' },
+  description: 'Bắt đầu học tiếng Anh với những bài học nhỏ và thẻ từ dễ nhớ.',
 };
 
 export default function Home() {
-  return <LoginScreen />;
+  return <HomeScreen />;
 }
