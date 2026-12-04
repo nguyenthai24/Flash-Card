@@ -49,6 +49,11 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     await this.redis.set(key, serializedValue);
   }
 
+  async setIfNotExists(key: string, value: any, ttl: number): Promise<boolean> {
+    const result = await this.redis.set(key, JSON.stringify(value), 'EX', ttl);
+    return result === 'OK';
+  }
+
   async delete(key: string): Promise<void> {
     await this.redis.del(key);
   }

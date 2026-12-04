@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   AuthForm,
   AuthLink,
@@ -11,10 +12,13 @@ import {
   PasswordRequirements,
   SubmitButton,
 } from '../components';
-import { NoticeArea, SocialSection, useMockSubmit, type Touched } from '../common/shared';
+import { NoticeArea, SocialSection, type Touched } from '../common/shared';
+import { useAuthAction } from '../common/useAuthAction';
+import { authService } from '../services/auth.service';
 import { getConfirmPasswordError, getEmailError, getNewPasswordError } from '../common/validation';
 
 export function RegistrationScreen() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -24,7 +28,7 @@ export function RegistrationScreen() {
     password: false,
     confirm: false,
   });
-  const { loading, notice, run } = useMockSubmit();
+  const { loading, notice, noticeTone, run } = useAuthAction();
 
   const emailError = getEmailError(email);
   const passwordError = getNewPasswordError(password);
@@ -35,7 +39,13 @@ export function RegistrationScreen() {
     event.preventDefault();
     setTouched({ email: true, password: true, confirm: true });
     if (invalid || loading) return;
-    void run('Giao diện đang ở chế độ demo: chưa kết nối backend nên không có tài khoản hay email xác minh nào được tạo.');
+    run(
+      () => authService.register({ email, password, re_password: confirm }),
+      {
+        onSuccess: () =>
+          router.push(`/verify-email?email=${encodeURIComponent(email.trim())}`),
+      },
+    );
   };
 
   return (
@@ -92,7 +102,7 @@ export function RegistrationScreen() {
           idleLabel="Tạo tài khoản"
           loadingLabel="Đang xử lý..."
         />
-        <NoticeArea message={notice} />
+        <NoticeArea message={notice} tone={noticeTone} />
       </AuthForm>
       <div style={{ marginTop: 20 }}>
         <SocialSection />

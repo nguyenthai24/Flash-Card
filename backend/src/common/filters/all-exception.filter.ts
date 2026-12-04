@@ -213,8 +213,8 @@ export class AllExceptionFilter implements ExceptionFilter {
     const statusCode = this.getHttpStatus(exception);
     const errorResponse = this.buildErrorResponse(exception);
 
-    // Ghi log exception theo mức độ nghiêm trọng
-    this.logException(exception, request, statusCode);
+    // Ghi log chi tiết cho mọi exception
+    this.logException(exception, request, statusCode, errorResponse);
 
     // Trả response lỗi về client
     response.status(statusCode).json(errorResponse);
@@ -250,8 +250,6 @@ export class AllExceptionFilter implements ExceptionFilter {
     if (exception instanceof BadRequestException) {
       const body = exception.getResponse();
 
-      console.log(body);
-
       // Kiểm tra response có chứa danh sách lỗi validation hay không
       if (typeof body === 'object' && body !== null) {
         const errors =
@@ -265,10 +263,10 @@ export class AllExceptionFilter implements ExceptionFilter {
         if (errors) {
           return {
             success: false,
-            error_code:
-              'error_code' in body && typeof body.error_code === 'number'
-                ? body.error_code
-                : ErrorCode.VALIDATION_ERROR,
+            error_code: this.getHttpErrorCode(
+              exception,
+              ErrorCode.VALIDATION_ERROR,
+            ),
             error_message:
               'message' in body && typeof body.message === 'string'
                 ? body.message
@@ -281,10 +279,11 @@ export class AllExceptionFilter implements ExceptionFilter {
 
     // 3. Xử lý các HTTP exception khác như 400, 401, 403, 404, 409...
     if (exception instanceof HttpException) {
+      const message = this.getHttpErrorMessage(exception);
       return {
         success: false,
-        error_code: this.getErrorCode(exception.getStatus()),
-        error_message: this.getHttpErrorMessage(exception),
+        error_code: this.getHttpErrorCode(exception),
+        error_message: message,
         data: null,
       };
     }
@@ -296,6 +295,23 @@ export class AllExceptionFilter implements ExceptionFilter {
       error_message: 'Internal server error',
       data: null,
     };
+  }
+
+  private getHttpErrorCode(
+    exception: HttpException,
+    fallback?: ErrorCode,
+  ): number {
+    const body = exception.getResponse();
+    if (
+      typeof body === 'object' &&
+      body !== null &&
+      'error_code' in body &&
+      typeof body.error_code === 'number'
+    ) {
+      return body.error_code;
+    }
+
+    return fallback ?? this.getErrorCode(exception.getStatus());
   }
 
   /**
@@ -357,29 +373,24 @@ export class AllExceptionFilter implements ExceptionFilter {
   }
 
   /**
-   * Ghi log exception để hỗ trợ theo dõi và debug hệ thống.
-   *
-   * - Lỗi 4xx: sử dụng warn vì thường liên quan đến request từ client.
-   * - Lỗi 5xx: sử dụng error và ghi thêm stack trace để điều tra.
+   * Ghi log đầy đủ exception và request để hỗ trợ theo dõi, debug.
    */
   private logException(
     exception: unknown,
     request: Request,
     statusCode: number,
+    errorResponse: ErrorResponse,
   ): void {
-    const message = `${request.method} ${request.originalUrl} - ${statusCode}`;
+    const message = [
+      `Request failed: ${request.method} ${request.originalUrl}`,
+      `HTTP status: ${statusCode}`,
+      `Error code: ${errorResponse.error_code}`,
+      `Error message: ${errorResponse.error_message}`,
+    ].join(' | ');
 
-    // Lỗi server cần ghi lại stack trace để tìm nguyên nhân
-    if (statusCode >= HttpStatus.INTERNAL_SERVER_ERROR) {
-      this.logger.error(
-        message,
-        exception instanceof Error ? exception.stack : String(exception),
-      );
-
-      return;
-    }
-
-    // Lỗi phía client chỉ ghi thông tin request và HTTP status
-    this.logger.warn(message);
+    this.logger.error(
+      message,
+      exception instanceof Error ? exception.stack : String(exception),
+    );
   }
 }
