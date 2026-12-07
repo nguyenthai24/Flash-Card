@@ -25,5 +25,3 @@ export const refreshCookie = {
 };
 
 export type JwtPayload = { sub: string; sid: string };
-export const sha256 = (s: string) =>
-  createHash('sha256').update(s).digest('hex');

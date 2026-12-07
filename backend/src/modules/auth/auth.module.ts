@@ -3,6 +3,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { SessionService } from './services/session.service';
+import { TokenService } from './services/token.service';
 
 import { AUTH_REPOSITORY } from '@/common/constants/repository.constant';
 import { User, UserSchema } from '../users/schemas/user.schemas';
@@ -46,6 +48,8 @@ import { MailModule } from '../mail/mail.module';
   controllers: [AuthController],
   providers: [
     AuthService,
+    TokenService,
+    SessionService,
     // AuthEmailService,
     AuthRepository,
     JwtAuthGuard,

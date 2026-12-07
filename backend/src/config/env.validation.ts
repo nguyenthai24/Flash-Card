@@ -11,7 +11,7 @@ export const envValidationSchema = Joi.object({
 
   MONGODB_URI: Joi.string().uri().required(),
 
-  JWT_SECRET: Joi.string().min(32).required(),
+  JWT_ACCESS_SECRET: Joi.string().min(32).required(),
 
   JWT_REFRESH_SECRET: Joi.string().min(32).required(),
 

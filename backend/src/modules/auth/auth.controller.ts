@@ -26,6 +26,11 @@ import { LoginDto } from './dto/request/login.dto';
 import { RegisterDto } from './dto/request/register.dto';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import {
+  accessCookie,
+  baseCookie,
+  refreshCookie,
+} from './constants/auth.constans';
 
 const ACCESS_COOKIE = 'access_token';
 const REFRESH_COOKIE = 'refresh_token';
@@ -61,12 +66,10 @@ export class AuthController {
       dto.password,
       dto.rememberMe ?? false,
     );
-    this.setSessionCookies(
-      response,
-      result.accessToken,
-      result.refreshToken,
-      result.refreshCookieMaxAge,
-    );
+    this.setSessionCookies(response, {
+      accessToken: result.data.accessToken,
+      refreshToken: result.data.refreshToken,
+    });
     return { data: result.data, message: 'Đăng nhập thành công.' };
   }
 
@@ -80,12 +83,10 @@ export class AuthController {
     const result = await this.authService.refresh(
       this.readCookie(request, REFRESH_COOKIE),
     );
-    this.setSessionCookies(
-      response,
-      result.accessToken,
-      result.refreshToken,
-      result.refreshCookieMaxAge,
-    );
+    this.setSessionCookies(response, {
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+    });
     return { data: result.data, message: 'Phiên đăng nhập đã được làm mới.' };
   }
 
@@ -210,12 +211,10 @@ export class AuthController {
 
     try {
       const result = await this.authService.loginWithOAuth(provider, code);
-      this.setSessionCookies(
-        response,
-        result.accessToken,
-        result.refreshToken,
-        result.refreshCookieMaxAge,
-      );
+      this.setSessionCookies(response, {
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
+      });
       response.redirect(this.oauthResultUrl('success'));
     } catch (error) {
       if (error instanceof HttpException) {
@@ -227,23 +226,23 @@ export class AuthController {
   }
 
   private setSessionCookies(
-    response: Response,
-    accessToken: string,
-    refreshToken: string,
-    refreshCookieMaxAge?: number,
+    res: Response,
+    t: { accessToken: string; refreshToken: string },
   ) {
-    const rememberCookie = this.authService.refreshTokenCookieOptions();
-    response.cookie(ACCESS_COOKIE, accessToken, {
-      ...this.authService.accessTokenCookieOptions(),
-      maxAge: 15 * 60 * 1000,
-    });
-    response.cookie(
-      REFRESH_COOKIE,
-      refreshToken,
-      refreshCookieMaxAge === undefined
-        ? rememberCookie
-        : { ...rememberCookie, maxAge: refreshCookieMaxAge },
-    );
+    res.cookie('access_token', t.accessToken, accessCookie);
+    res.cookie('refresh_token', t.refreshToken, refreshCookie);
+    res.cookie('logged_in', '1', {
+      secure: refreshCookie.secure,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: refreshCookie.maxAge,
+    }); // chỉ cho middleware Next.js
+  }
+
+  private clearCookies(res: Response) {
+    res.clearCookie('access_token', { ...baseCookie, path: '/' });
+    res.clearCookie('refresh_token', { ...baseCookie, path: '/auth' });
+    res.clearCookie('logged_in', { path: '/' });
   }
 
   private readCookie(request: Request, name: string): string | undefined {

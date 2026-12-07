@@ -28,13 +28,15 @@ import {
 } from './interfaces/auth-repository.interface';
 // import { AuthEmailService } from './auth-email.service';
 import { RegisterDto } from './dto/request/register.dto';
-import { generateOTP } from '@/utils';
+import { generateOTP, sha256 } from '@/utils';
 import {
   FIVE_MINUTE,
   REDIS_KEY,
   TEN_MINUTE,
 } from '@/infrastructure/redis/redis.constants';
 import { MailService } from '../mail/mail.service';
+import { SessionService } from './services/session.service';
+import { TokenService } from './services/token.service';
 
 const VERIFICATION_CODE_TTL_MS = 10 * 60 * 1000;
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
@@ -69,6 +71,8 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly config: ConfigService,
     private readonly redis: RedisService,
+    private readonly tokenService: TokenService,
+    private readonly sessionService: SessionService,
     // private readonly emailService: AuthEmailService,
     private readonly mailService: MailService,
   ) {}
@@ -208,14 +212,19 @@ export class AuthService {
     password: string,
     rememberMe: boolean,
   ): Promise<any> {
-    const email = emailInput.trim();
+    const email = emailInput;
+
+    // console.log(email, password, rememberMe);
 
     const user = await this.authRepository.findByEmail(email);
+    console.log('user,', user);
     let passwordMatches = false;
 
     if (user?.password) {
       passwordMatches = await argon2.verify(user.password, password);
     }
+
+    console.log(`passwordMatches: ${passwordMatches}`);
 
     if (!user || !passwordMatches) {
       if (user) {
@@ -226,15 +235,15 @@ export class AuthService {
           });
 
         const attempts = user.failed_login_attempts + 1;
+
+        console.log(`Failed login attempt ${attempts} for user ${user.id}`);
         await this.authRepository.update(user.id, {
           failed_login_attempts: attempts,
         });
       }
+
       throw new BadRequestException({
-        message:
-          'Bạn còn' +
-          (LOGIN_LOCK_THRESHOLD - (user?.failed_login_attempts || 0)) +
-          ' lần thử.',
+        message: 'Email hoặc mật khẩu chưa chính xác.',
         data: {
           attempts: user?.failed_login_attempts || 0,
         },
@@ -248,81 +257,22 @@ export class AuthService {
       });
     }
 
-    return true;
-    // const user = await this.authRepository.findByEmail(
-    //   emailInput.trim().toLowerCase(),
-    // );
-    // const now = Date.now();
-    // if (user?.locked_until && user.locked_until.getTime() > now) {
-    //   throw this.authError(
-    //     'ACCOUNT_TEMPORARILY_LOCKED',
-    //     'Tài khoản tạm khóa do đăng nhập sai nhiều lần. Vui lòng thử lại sau.',
-    //     HttpStatus.TOO_MANY_REQUESTS,
-    //   );
-    // }
-    // let passwordMatches = false;
-    // if (user?.password) {
-    //   try {
-    //     passwordMatches = await argon2.verify(user.password, password);
-    //   } catch {
-    //     passwordMatches = false;
-    //   }
-    // }
-    // if (!user || !passwordMatches) {
-    //   if (user) {
-    //     const attempts = user.failed_login_attempts + 1;
-    //     await this.authRepository.update(user.id, {
-    //       failed_login_attempts:
-    //         attempts >= LOGIN_LOCK_THRESHOLD ? 0 : attempts,
-    //       locked_until:
-    //         attempts >= LOGIN_LOCK_THRESHOLD
-    //           ? new Date(now + LOGIN_LOCK_MS)
-    //           : undefined,
-    //     });
-    //   }
-    //   throw this.authError(
-    //     'INVALID_CREDENTIALS',
-    //     'Email hoặc mật khẩu chưa chính xác.',
-    //     HttpStatus.UNAUTHORIZED,
-    //   );
-    // }
-    // if (!user.email_verified_at) {
-    //   throw new ForbiddenException({
-    //     code: 'EMAIL_NOT_VERIFIED',
-    //     message: 'Vui lòng xác minh email trước khi đăng nhập.',
-    //   });
-    // }
-    // const sid = randomUUID();
-    // const refreshExpiresIn = rememberMe ? '30d' : '7d';
-    // const refreshExpiry = new Date(
-    //   now + (rememberMe ? 30 : 7) * 24 * 60 * 60 * 1000,
-    // );
-    // const refreshToken = await this.jwtService.signAsync(
-    //   { sub: user.id, sid, ver: user.token_version, type: 'refresh' },
-    //   { secret: this.refreshSecret(), expiresIn: refreshExpiresIn },
-    // );
-    // await this.authRepository.update(user.id, {
-    //   failed_login_attempts: 0,
-    //   locked_until: undefined,
-    //   refresh_sessions: [
-    //     ...user.refresh_sessions.filter(
-    //       (session) => session.expiresAt.getTime() > now,
-    //     ),
-    //     {
-    //       id: sid,
-    //       tokenHash: this.hash(refreshToken),
-    //       expiresAt: refreshExpiry,
-    //       rememberMe,
-    //     },
-    //   ],
-    // });
-    // const accessToken = await this.signAccessToken(user, sid);
-    // return {
-    //   data: this.toPublicUser(user),
-    //   accessToken,
-    //   refreshToken,
-    //   refreshCookieMaxAge: rememberMe ? 30 * 24 * 60 * 60 * 1000 : undefined,
-    // };
+    const sid = randomUUID();
+
+    const { accessToken, refreshToken } = await this.tokenService.sign({
+      sub: user.id,
+      sid,
+    });
+    const tokenHash = sha256(refreshToken);
+
+    await this.sessionService.create(user.id, sid, tokenHash);
+
+    return {
+      data: {
+        accessToken,
+        // refreshToken,
+      },
+    };
   }
 
   async refresh(rawToken: string | undefined): Promise<{

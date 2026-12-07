@@ -7,6 +7,7 @@ import {
 
 import Redis from 'ioredis';
 import { REDIS_CLIENT } from './redis.constants';
+import { REFRESH_TTL_SEC } from '@/modules/auth/constants/auth.constans';
 
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
@@ -60,5 +61,27 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
 
   async exists(key: string): Promise<boolean> {
     return (await this.redis.exists(key)) === 1;
+  }
+
+  /**
+   *
+   */
+  async createSession(
+    key: string,
+    idx: string,
+    sid: string,
+    tokenHash: string,
+    lastUsedAt: number,
+  ) {
+    return this.redis
+      .multi()
+      .hset(key, {
+        tokenHash: tokenHash,
+        createdAt: lastUsedAt,
+        lastUsedAt: lastUsedAt,
+      })
+      .expire(key, REFRESH_TTL_SEC)
+      .zadd(idx, lastUsedAt + REFRESH_TTL_SEC * 1000, sid)
+      .expire(idx, REFRESH_TTL_SEC);
   }
 }

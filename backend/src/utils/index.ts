@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 // Tạo mã OTP
 export const generateOTP = (length: number = 6): string => {
   let otp = '';
@@ -6,3 +8,6 @@ export const generateOTP = (length: number = 6): string => {
   }
   return otp;
 };
+
+export const sha256 = (s: string) =>
+  createHash('sha256').update(s).digest('hex');

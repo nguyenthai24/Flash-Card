@@ -155,7 +155,7 @@ export class AuthRepository implements IAuthRepository {
       first_name: user.first_name,
       last_name: user.last_name,
       // phone_number: user.phone_number,
-      // password: user.password,
+      password: user.password,
       avatar: user.avatar,
       role: user.role,
       email_verified_at: user.email_verified_at,
