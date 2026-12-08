@@ -37,6 +37,7 @@ import {
 import { MailService } from '../mail/mail.service';
 import { SessionService } from './services/session.service';
 import { TokenService } from './services/token.service';
+import { JwtPayload } from './constants/auth.constans';
 
 const VERIFICATION_CODE_TTL_MS = 10 * 60 * 1000;
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
@@ -217,7 +218,7 @@ export class AuthService {
     // console.log(email, password, rememberMe);
 
     const user = await this.authRepository.findByEmail(email);
-    console.log('user,', user);
+
     let passwordMatches = false;
 
     if (user?.password) {
@@ -268,74 +269,20 @@ export class AuthService {
     await this.sessionService.create(user.id, sid, tokenHash);
 
     return {
-      data: {
-        accessToken,
-        // refreshToken,
-      },
+      data: { accessToken, refreshToken },
     };
   }
 
-  async refresh(rawToken: string | undefined): Promise<{
-    data: ReturnType<AuthService['toPublicUser']>;
-    accessToken: string;
-    refreshToken: string;
-    refreshCookieMaxAge?: number;
-  }> {
-    if (!rawToken) throw this.invalidRefreshToken();
-    let claims: RefreshClaims;
-    try {
-      claims = await this.jwtService.verifyAsync<RefreshClaims>(rawToken, {
-        secret: this.refreshSecret(),
-      });
-    } catch {
-      throw this.invalidRefreshToken();
-    }
-    if (claims.type !== 'refresh') throw this.invalidRefreshToken();
-
-    const user = await this.authRepository.findById(claims.sub);
-    const session = user?.refresh_sessions.find(
-      (item) =>
-        item.id === claims.sid && item.tokenHash === this.hash(rawToken),
+  async refresh(p: JwtPayload, oldToken: string) {
+    const tokens = await this.tokenService.sign({ sub: p.sub, sid: p.sid });
+    const r = await this.sessionService.rotate(
+      p.sub,
+      p.sid,
+      sha256(oldToken),
+      sha256(tokens.refreshToken),
     );
-    if (
-      !user ||
-      user.token_version !== claims.ver ||
-      !session ||
-      session.expiresAt.getTime() <= Date.now()
-    ) {
-      throw this.invalidRefreshToken();
-    }
-
-    const refreshToken = await this.jwtService.signAsync(
-      {
-        sub: claims.sub,
-        sid: claims.sid,
-        ver: claims.ver,
-        type: 'refresh',
-      },
-      {
-        secret: this.refreshSecret(),
-        expiresIn: Math.max(
-          1,
-          Math.floor((session.expiresAt.getTime() - Date.now()) / 1000),
-        ),
-      },
-    );
-    const sessions = user.refresh_sessions.map((item) =>
-      item.id === claims.sid
-        ? { ...item, tokenHash: this.hash(refreshToken) }
-        : item,
-    );
-    await this.authRepository.update(user.id, { refresh_sessions: sessions });
-    const accessToken = await this.signAccessToken(user, claims.sid);
-    return {
-      data: this.toPublicUser(user),
-      accessToken,
-      refreshToken,
-      refreshCookieMaxAge: session.rememberMe
-        ? Math.max(0, session.expiresAt.getTime() - Date.now())
-        : undefined,
-    };
+    if (r !== 'ok') throw new UnauthorizedException(); // 'reuse' đã bị xoá phiên trong Lua
+    return tokens;
   }
 
   async logout(

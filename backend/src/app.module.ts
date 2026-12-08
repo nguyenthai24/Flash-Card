@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './modules/auth/auth.module';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 import { AppController } from '@/app.controller';
 import { AppService } from '@/app.service';
@@ -12,6 +12,7 @@ import { HealthModule } from './infrastructure/health/health.module';
 import { OrderModule } from './modules/orders/order.module';
 import { UserModule } from './modules/users/user.module';
 import { MailModule } from './modules/mail/mail.module';
+import { ThrottlerModule } from '@nestjs/throttler/dist/throttler.module';
 
 @Module({
   imports: [
@@ -25,6 +26,14 @@ import { MailModule } from './modules/mail/mail.module';
         abortEarly: false,
       },
     }),
+
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60_000,
+        limit: 20,
+      },
+    ]),
+
     DatabaseModule,
     RedisModule,
     HealthModule,

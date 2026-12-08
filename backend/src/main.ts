@@ -18,7 +18,7 @@ async function bootstrap() {
 
   app.use(cookieParser());
   app.set('trust proxy', 1); // khi chạy sau Nginx để req.ip là IP thật
-  app.enableCors({ origin: process.env.CLIENT_ORIGIN, credentials: true });
+  // app.enableCors({ origin: process.env.CLIENT_ORIGIN, credentials: true });
 
   const config = app.get(ConfigService);
   const frontendOrigins = (

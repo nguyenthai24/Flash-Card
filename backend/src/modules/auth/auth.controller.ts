@@ -1,9 +1,13 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
   HttpException,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
   Post,
   Query,
   Req,
@@ -12,25 +16,26 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 
 import { CurrentUser } from '@/common/decorators/current-user.decorator';
 import {
   ResetPasswordDto,
   VerifyEmailDto,
-  TokenDto,
   ResendVerificationDto,
 } from './dto/request/token.dto';
 import { LoginDto } from './dto/request/login.dto';
 import { RegisterDto } from './dto/request/register.dto';
 import { AuthService } from './auth.service';
-import { JwtAuthGuard } from './jwt-auth.guard';
 import {
   accessCookie,
   baseCookie,
   refreshCookie,
 } from './constants/auth.constans';
+import { Public } from '@/common/decorators/public.decorator';
+import { JwtRefreshGuard } from '@/common/guards/jw-refresh.guard';
+import { SessionService } from './services/session.service';
 
 const ACCESS_COOKIE = 'access_token';
 const REFRESH_COOKIE = 'refresh_token';
@@ -43,18 +48,19 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly config: ConfigService,
+    private readonly sessions: SessionService,
   ) {}
 
+  @Public()
   @Post('auth/register')
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ApiOperation({ summary: 'Đăng ký và gửi mã OTP xác minh email' })
   async register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
 
+  @Public()
   @Post('auth/login')
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ApiOperation({ summary: 'Đăng nhập và thiết lập cookie phiên httpOnly' })
   async login(
@@ -66,32 +72,38 @@ export class AuthController {
       dto.password,
       dto.rememberMe ?? false,
     );
+
     this.setSessionCookies(response, {
       accessToken: result.data.accessToken,
       refreshToken: result.data.refreshToken,
     });
+
     return { data: result.data, message: 'Đăng nhập thành công.' };
   }
 
+  @Public()
+  @UseGuards(JwtRefreshGuard)
   @Post('auth/refresh')
   @ApiOperation({ summary: 'Làm mới cookie token truy cập' })
   async refresh(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
+    @CurrentUser() u,
   ) {
-    this.assertTrustedOrigin(request);
-    const result = await this.authService.refresh(
-      this.readCookie(request, REFRESH_COOKIE),
-    );
-    this.setSessionCookies(response, {
-      accessToken: result.accessToken,
-      refreshToken: result.refreshToken,
-    });
-    return { data: result.data, message: 'Phiên đăng nhập đã được làm mới.' };
+    try {
+      this.setSessionCookies(
+        response,
+        await this.authService.refresh(u, u.refreshToken),
+      );
+      return { data: null, message: 'Phiên đăng nhập đã được làm mới.' };
+    } catch (e) {
+      this.clearCookies(response);
+      throw e;
+    }
   }
-
+  @Public()
+  @UseGuards(JwtRefreshGuard)
   @Post('auth/logout')
-  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Đăng xuất và xóa cookie phiên' })
   async logout(
     @CurrentUser() user: { sub: string },
@@ -115,36 +127,36 @@ export class AuthController {
   }
 
   @Get('auth/me')
-  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Lấy thông tin người dùng đã xác thực' })
   me(@CurrentUser() user: { sub: string }) {
     return this.authService.getProfile(user.sub);
   }
 
+  @Public()
   @Post('auth/verify-email')
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ApiOperation({ summary: 'Xác minh email bằng mã OTP' })
   verifyEmail(@Body() dto: VerifyEmailDto) {
     return this.authService.verifyEmail(dto.email, dto.code);
   }
 
+  @Public()
   @Post('auth/resend-verification')
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 3, ttl: 60_000 } })
   @ApiOperation({ summary: 'Gửi lại mã OTP xác minh email' })
   resendVerification(@Body() dto: ResendVerificationDto) {
     return this.authService.resendVerification(dto.email);
   }
 
+  @Public()
   @Post('auth/forgot-password')
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 3, ttl: 60_000 } })
   @ApiOperation({ summary: 'Yêu cầu đặt lại mật khẩu' })
   forgotPassword(@Body() dto: ResendVerificationDto) {
     return this.authService.requestPasswordReset(dto.email);
   }
 
+  @Public()
   @Post('auth/reset-password')
   @ApiOperation({ summary: 'Đặt lại mật khẩu bằng mã OTP' })
   resetPassword(@Body() dto: ResetPasswordDto) {
@@ -155,12 +167,14 @@ export class AuthController {
     );
   }
 
+  @Public()
   @Get('auth/oauth/providers')
   @ApiOperation({ summary: 'Liệt kê các nhà cung cấp OAuth đã cấu hình' })
   oauthProviders() {
     return { data: this.authService.getConfiguredOAuthProviders() };
   }
 
+  @Public()
   @Get('oauth/:provider')
   @ApiOperation({ summary: 'Bắt đầu quá trình OAuth với nhà cung cấp' })
   startOAuth(@Req() request: Request, @Res() response: Response): void {
@@ -179,6 +193,7 @@ export class AuthController {
     );
   }
 
+  @Public()
   @Get('oauth/:provider/callback')
   async completeOAuth(
     @Req() request: Request,
@@ -243,6 +258,23 @@ export class AuthController {
     res.clearCookie('access_token', { ...baseCookie, path: '/' });
     res.clearCookie('refresh_token', { ...baseCookie, path: '/auth' });
     res.clearCookie('logged_in', { path: '/' });
+  }
+
+  // @Get('sessions')
+  // list(@CurrentUser() u) {
+  //   return this.sessions.list(u.userId, u.sid);
+  // }
+
+  @Delete('sessions/:sid')
+  @HttpCode(204)
+  revokeOne(@CurrentUser() u, @Param('sid', ParseUUIDPipe) sid: string) {
+    return this.sessions.revoke(u.userId, sid); // key ghép từ userId trong token => không chạm phiên người khác
+  }
+
+  @Delete('sessions')
+  @HttpCode(204)
+  revokeOthers(@CurrentUser() u) {
+    return this.sessions.revokeAll(u.userId, u.sid);
   }
 
   private readCookie(request: Request, name: string): string | undefined {
