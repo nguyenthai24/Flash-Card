@@ -1,8 +1,8 @@
 'use client';
 
 import { TextInput } from '@mantine/core';
-import { MockButton, PageIntro, Panel, Section } from '~/features/workspace/components/Ui';
-import styles from '~/features/workspace/components/workspace.module.css';
+import { MockButton, PageIntro, Panel, Section } from '~/shared/ui/workspace/Ui';
+import styles from '~/shared/ui/workspace/workspace.module.css';
 
 function Choices({ label, items }: { label: string; items: string[] }) {
   return <div><span className={styles.fieldLabel}>{label}</span><div className={styles.chipRow}>{items.map((item, index) => <span key={item} className={`${styles.chip} ${index === 0 ? styles.chipSelected : ''}`}>{item}</span>)}</div></div>;

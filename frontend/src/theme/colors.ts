@@ -76,3 +76,17 @@ export const BORDER_1 = '#ffffff1a ';
 
 export const TEXT_DEFAULT = '#f0f1f5';
 export const TEXT_1 = '#B3BDCC';
+
+export const PRODUCT = {
+  ink: '#15263d',
+  muted: '#64748b',
+  accent: '#2f9e8f',
+  accentDark: '#19766e',
+  accentSoft: '#dff4ef',
+  sky: '#eaf4fb',
+  paper: '#f7fbfc',
+  surface: '#ffffff',
+  border: '#d7e3ea',
+  danger: '#c2413b',
+  warm: '#f6c76b',
+} as const;

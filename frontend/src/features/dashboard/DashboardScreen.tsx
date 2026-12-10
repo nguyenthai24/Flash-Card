@@ -1,8 +1,8 @@
 'use client';
 
 import { FiBookOpen, FiEdit3, FiHeadphones, FiMap } from 'react-icons/fi';
-import { ActionLink, Meter, PageIntro, Panel, Section, Tag } from '~/features/workspace/components/Ui';
-import styles from '~/features/workspace/components/workspace.module.css';
+import { ActionLink, Meter, PageIntro, Panel, Section, Tag } from '~/shared/ui/workspace/Ui';
+import styles from '~/shared/ui/workspace/workspace.module.css';
 
 const shortcuts = [
   { title: 'Luyện câu', detail: 'Tập nghe và viết qua câu ngắn', href: '/workspace/typing', icon: FiEdit3 },

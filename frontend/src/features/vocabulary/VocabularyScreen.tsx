@@ -1,8 +1,8 @@
 'use client';
 
 import { TextInput } from '@mantine/core';
-import { ActionLink, Meter, MockButton, PageIntro, Panel, Section, Tag } from '~/features/workspace/components/Ui';
-import styles from '~/features/workspace/components/workspace.module.css';
+import { ActionLink, Meter, MockButton, PageIntro, Panel, Section, Tag } from '~/shared/ui/workspace/Ui';
+import styles from '~/shared/ui/workspace/workspace.module.css';
 
 export function VocabularyScreen() {
   return <>

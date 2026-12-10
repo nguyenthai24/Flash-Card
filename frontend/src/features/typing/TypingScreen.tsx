@@ -1,7 +1,7 @@
 'use client';
 
-import { ActionLink, Meter, MockButton, PageIntro, Panel, Section, Tag } from '~/features/workspace/components/Ui';
-import styles from '~/features/workspace/components/workspace.module.css';
+import { ActionLink, Meter, MockButton, PageIntro, Panel, Section, Tag } from '~/shared/ui/workspace/Ui';
+import styles from '~/shared/ui/workspace/workspace.module.css';
 
 const levels = [{ level: 'A1', name: 'Những bước đầu', desc: 'Làm quen câu đơn giản' }, { level: 'A2', name: 'Tự tin giao tiếp', desc: 'Tình huống thường ngày' }, { level: 'B1', name: 'Mở rộng cách nói', desc: 'Kể chuyện và chia sẻ ý kiến' }, { level: 'B2', name: 'Diễn đạt linh hoạt', desc: 'Kết nối những ý tưởng dài hơn' }, { level: 'C1', name: 'Nói điều bạn nghĩ', desc: 'Ngôn ngữ giàu sắc thái' }];
 

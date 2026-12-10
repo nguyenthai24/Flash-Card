@@ -1,7 +1,7 @@
 'use client';
 
-import { MockButton, PageIntro, Panel, Section, Tag } from '~/features/workspace/components/Ui';
-import styles from '~/features/workspace/components/workspace.module.css';
+import { MockButton, PageIntro, Panel, Section, Tag } from '~/shared/ui/workspace/Ui';
+import styles from '~/shared/ui/workspace/workspace.module.css';
 
 const groups = [{ title: 'Nguyên âm', sounds: ['iː', 'ɪ', 'uː', 'ʊ', 'ɑː', 'ʌ', 'ə', 'æ'] }, { title: 'Nguyên âm đôi', sounds: ['eɪ', 'aɪ', 'ɔɪ', 'aʊ', 'əʊ'] }, { title: 'Phụ âm', sounds: ['p', 'b', 't', 'd', 'k', 'ɡ', 'f', 'v', 'θ', 'ð', 's', 'z'] }, { title: 'Âm cuối', sounds: ['-t', '-s', '-ed', '-st'] }];
 

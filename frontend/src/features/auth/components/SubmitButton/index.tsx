@@ -3,6 +3,7 @@
 import { Loader } from '@mantine/core';
 import type { CSSProperties } from 'react';
 import { ink } from '../../common/tokens';
+import { PRODUCT } from '~/theme/colors';
 import { PrimaryButton } from './styled';
 
 const PRIMARY_ROOT: CSSProperties = {
@@ -10,7 +11,7 @@ const PRIMARY_ROOT: CSSProperties = {
   width: '100%',
   border: `1.5px solid ${ink}`,
   borderRadius: 12,
-  background: '#9fbd91',
+  background: PRODUCT.accent,
   boxShadow: `3px 4px 0 ${ink}`,
   color: ink,
   fontSize: 16,

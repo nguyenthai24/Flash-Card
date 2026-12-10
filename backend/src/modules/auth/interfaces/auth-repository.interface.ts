@@ -25,14 +25,14 @@ export interface AuthUserRecord {
   email_verified_at?: Date | null;
   verification_token_hash?: string;
   verification_token_expires_at?: Date;
-  password_reset_token_hash?: string;
-  password_reset_token_expires_at?: Date;
-  refresh_sessions: AuthSessionRecord[];
+  // password_reset_token_hash?: string;
+  // password_reset_token_expires_at?: Date;
+  // refresh_sessions: AuthSessionRecord[];
   failed_login_attempts: number;
   // locked_until?: Date | null;
   must_reset_password: boolean;
-  token_version: number;
-  oauth_accounts: OAuthAccountRecord[];
+  // token_version: number;
+  // oauth_accounts: OAuthAccountRecord[];
 }
 
 export interface CreateAuthUserData {

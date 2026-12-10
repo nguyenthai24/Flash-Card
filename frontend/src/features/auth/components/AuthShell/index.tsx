@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { authBodyFont, authHeadingFont } from '../../common/fonts';
+import { authBodyFont, authHeadingFont } from '~/theme/fonts';
 import * as S from './styled';
 
 interface AuthShellProps {
@@ -37,6 +37,10 @@ export function AuthShell({ eyebrow, title, description, footer, children }: Aut
             {eyebrow && <S.Eyebrow>{eyebrow}</S.Eyebrow>}
             <S.Title>{title}</S.Title>
             <S.Intro>{description}</S.Intro>
+            <S.TrustRow>
+              <span>✦ Học theo từng bước</span>
+              <span>✓ Theo dõi tiến độ</span>
+            </S.TrustRow>
             {children}
             {footer && <S.Footer>{footer}</S.Footer>}
           </S.PanelInner>

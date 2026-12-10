@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from 'react';
 import Link from 'next/link';
-import { authBodyFont, authHeadingFont } from '~/features/auth/common/fonts';
+import { authBodyFont, authHeadingFont } from '~/theme/fonts';
 import styles from './learning.module.css';
 
 export function LearningShell({ children }: PropsWithChildren) {

@@ -1,7 +1,7 @@
 // import { GoogleAnalytics } from '@next/third-parties/google';
 import dayjs from "dayjs";
 import type { Metadata, Viewport } from "next";
-import { Lexend } from "next/font/google";
+import localFont from "next/font/local";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
@@ -10,9 +10,8 @@ import StyledComponentsRegistry from "~/configs/styled-component";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { MantineProvider } from "~/theme/provider";
 
-const font = Lexend({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
+const font = localFont({
+  src: "../theme/font/SVN-Poppins-Bold.ttf",
   display: "swap",
 });
 

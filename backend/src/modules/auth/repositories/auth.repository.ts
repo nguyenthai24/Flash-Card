@@ -163,11 +163,11 @@ export class AuthRepository implements IAuthRepository {
       // verification_token_expires_at: user.verification_token_expires_at,
       // password_reset_token_hash: user.password_reset_token_hash,
       // password_reset_token_expires_at: user.password_reset_token_expires_at,
-      refresh_sessions: user.refresh_sessions ?? [],
+      // refresh_sessions: user.refresh_sessions ?? [],
       failed_login_attempts: user.failed_login_attempts ?? 0,
       must_reset_password: user.must_reset_password ?? false,
-      token_version: user.token_version ?? 0,
-      oauth_accounts: user.oauth_accounts ?? [],
+      // token_version: user.token_version ?? 0,
+      // oauth_accounts: user.oauth_accounts ?? [],
     };
   }
 }

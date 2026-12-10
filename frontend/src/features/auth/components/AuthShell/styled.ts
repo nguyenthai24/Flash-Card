@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import styled from 'styled-components';
 import { ink, muted, accent, accentDark, focusRing } from '../../common/tokens';
+import { PRODUCT } from '~/theme/colors';
 
 export const Page = styled.div`
   --heading: var(--font-auth-heading), 'Be Vietnam Pro', sans-serif;
@@ -10,9 +11,9 @@ export const Page = styled.div`
   padding: 20px;
   color: ${ink};
   font-family: var(--font-auth-body), system-ui, sans-serif;
-  background-color: #f5f2e7;
-  background-image: linear-gradient(90deg, rgba(200, 192, 171, 0.3) 1px, transparent 1px),
-    linear-gradient(rgba(200, 192, 171, 0.3) 1px, transparent 1px);
+  background-color: ${PRODUCT.sky};
+  background-image: linear-gradient(90deg, ${PRODUCT.border} 1px, transparent 1px),
+    linear-gradient(${PRODUCT.border} 1px, transparent 1px);
   background-size: 32px 32px;
   overflow-x: hidden;
 
@@ -58,10 +59,10 @@ export const Sheet = styled.main`
   max-width: 1080px;
   margin: auto;
   overflow: hidden;
-  border: 1.5px solid #c8c0ab;
+  border: 1.5px solid ${PRODUCT.border};
   border-radius: 18px 26px 20px 28px;
-  background: #fffdf5;
-  box-shadow: 5px 6px 0 #d9d3c3;
+  background: ${PRODUCT.surface};
+  box-shadow: 5px 6px 0 ${PRODUCT.border};
 
   @media (min-width: 900px) {
     grid-template-columns: 0.9fr 1.1fr;
@@ -71,10 +72,10 @@ export const Sheet = styled.main`
 export const Aside = styled.aside`
   display: none;
   padding: 48px 40px;
-  background-color: #f8f2d8;
-  background-image: linear-gradient(rgba(159, 189, 145, 0.3) 1px, transparent 1px);
+  background-color: ${PRODUCT.accentSoft};
+  background-image: linear-gradient(${PRODUCT.border} 1px, transparent 1px);
   background-size: 100% 30px;
-  border-right: 1.5px dashed #c8c0ab;
+  border-right: 1.5px dashed ${PRODUCT.border};
 
   @media (min-width: 900px) {
     display: flex;
@@ -89,7 +90,7 @@ export const Kicker = styled.span`
   padding: 4px 12px;
   border: 1.5px solid ${ink};
   border-radius: 999px;
-  background: #fffdf5;
+  background: ${PRODUCT.surface};
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -105,7 +106,7 @@ export const AsideTitle = styled.p`
   line-height: 1.1;
 
   span {
-    background: linear-gradient(transparent 62%, #f3dd7a 62%, ${accent} 92%, transparent 92%);
+    background: linear-gradient(transparent 62%, ${PRODUCT.warm} 62%, ${accent} 92%, transparent 92%);
   }
 `;
 
@@ -115,7 +116,7 @@ export const WordCard = styled.div`
   padding: 20px;
   border: 1.5px solid ${ink};
   border-radius: 14px;
-  background: #fffdf5;
+  background: ${PRODUCT.surface};
   box-shadow: 4px 5px 0 ${ink};
   transform: rotate(-3deg);
 
@@ -147,7 +148,7 @@ export const WordCard = styled.div`
     display: block;
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px dashed #c8c0ab;
+    border-top: 1px dashed ${PRODUCT.border};
     font-size: 15px;
   }
 `;
@@ -195,6 +196,23 @@ export const Intro = styled.p`
   color: ${muted};
   font-size: 15px;
   line-height: 1.6;
+`;
+
+export const TrustRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+
+  span {
+    padding: 6px 10px;
+    border: 1px solid ${PRODUCT.border};
+    border-radius: 999px;
+    background: ${PRODUCT.paper};
+    color: ${PRODUCT.accentDark};
+    font-size: 11px;
+    font-weight: 700;
+  }
 `;
 
 export const Footer = styled.p`

@@ -3,9 +3,9 @@
 import type { PropsWithChildren } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { authBodyFont, authHeadingFont } from '~/features/auth/common/fonts';
+import { authBodyFont, authHeadingFont } from '~/theme/fonts';
 import { navigation } from '../data/navigation';
-import styles from './workspace.module.css';
+import styles from '~/shared/ui/workspace/workspace.module.css';
 
 export function WorkspaceShell({ children }: PropsWithChildren) {
   const pathname = usePathname();

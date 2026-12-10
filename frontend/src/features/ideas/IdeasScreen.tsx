@@ -1,8 +1,8 @@
 'use client';
 
 import { Textarea, TextInput } from '@mantine/core';
-import { MockButton, PageIntro, Panel, Section } from '~/features/workspace/components/Ui';
-import styles from '~/features/workspace/components/workspace.module.css';
+import { MockButton, PageIntro, Panel, Section } from '~/shared/ui/workspace/Ui';
+import styles from '~/shared/ui/workspace/workspace.module.css';
 
 export function IdeasScreen() {
   return <>

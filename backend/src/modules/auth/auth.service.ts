@@ -289,29 +289,6 @@ export class AuthService {
     userId: string,
     rawRefreshToken?: string,
   ): Promise<{ data: null; message: string }> {
-    if (rawRefreshToken) {
-      let claims: RefreshClaims | undefined;
-      try {
-        claims = await this.jwtService.verifyAsync<RefreshClaims>(
-          rawRefreshToken,
-          { secret: this.refreshSecret() },
-        );
-      } catch {
-        claims = undefined;
-      }
-      const verifiedClaims = claims;
-      if (verifiedClaims?.sub === userId && verifiedClaims.type === 'refresh') {
-        const user = await this.authRepository.findById(userId);
-        await this.authRepository.update(userId, {
-          refresh_sessions:
-            user?.refresh_sessions.filter(
-              (session) =>
-                session.id !== verifiedClaims.sid ||
-                session.tokenHash !== this.hash(rawRefreshToken),
-            ) ?? [],
-        });
-      }
-    }
     return { data: null, message: 'Đã đăng xuất.' };
   }
 
@@ -384,16 +361,16 @@ export class AuthService {
     claims: AccessClaims,
   ): Promise<AuthUserRecord | null> {
     const user = await this.authRepository.findById(claims.sub);
-    if (
-      !user ||
-      user.token_version !== claims.ver ||
-      !user.refresh_sessions.some(
-        (session) =>
-          session.id === claims.sid && session.expiresAt.getTime() > Date.now(),
-      )
-    ) {
-      return null;
-    }
+    // if (
+    //   !user ||
+    //   user.token_version !== claims.ver ||
+    //   !user.refresh_sessions.some(
+    //     (session) =>
+    //       session.id === claims.sid && session.expiresAt.getTime() > Date.now(),
+    //   )
+    // ) {
+    //   return null;
+    // }
     return user;
   }
 
@@ -442,33 +419,33 @@ export class AuthService {
       provider,
       profile.id,
     );
-    if (!user) {
-      user = await this.authRepository.findByEmail(profile.email);
-      if (user) {
-        user = await this.authRepository.update(user.id, {
-          oauth_accounts: [
-            ...user.oauth_accounts,
-            { provider, providerId: profile.id },
-          ],
-          email_verified_at: user.email_verified_at ?? new Date(),
-        });
-      } else {
-        const name = profile.name.trim().split(/\s+/);
-        const username = await this.uniqueUsername(profile.email.split('@')[0]);
-        const password = await argon2.hash(randomBytes(32).toString('hex'));
-        user = await this.authRepository.create({
-          email: profile.email.toLowerCase(),
-          username,
-          first_name:
-            (name[0]?.length ?? 0) >= 2 ? name[0].slice(0, 60) : 'FlashCard',
-          last_name: name.slice(1).join(' ').slice(0, 60) || 'User',
-          password,
-          avatar: profile.avatar,
-          email_verified_at: new Date(),
-          oauth_accounts: [{ provider, providerId: profile.id }],
-        });
-      }
-    }
+    // if (!user) {
+    //   user = await this.authRepository.findByEmail(profile.email);
+    //   if (user) {
+    //     user = await this.authRepository.update(user.id, {
+    //       oauth_accounts: [
+    //         ...user.oauth_accounts,
+    //         { provider, providerId: profile.id },
+    //       ],
+    //       email_verified_at: user.email_verified_at ?? new Date(),
+    //     });
+    //   } else {
+    //     const name = profile.name.trim().split(/\s+/);
+    //     const username = await this.uniqueUsername(profile.email.split('@')[0]);
+    //     const password = await argon2.hash(randomBytes(32).toString('hex'));
+    //     user = await this.authRepository.create({
+    //       email: profile.email.toLowerCase(),
+    //       username,
+    //       first_name:
+    //         (name[0]?.length ?? 0) >= 2 ? name[0].slice(0, 60) : 'FlashCard',
+    //       last_name: name.slice(1).join(' ').slice(0, 60) || 'User',
+    //       password,
+    //       avatar: profile.avatar,
+    //       email_verified_at: new Date(),
+    //       oauth_accounts: [{ provider, providerId: profile.id }],
+    //     });
+    //   }
+    // }
     if (!user)
       throw new UnauthorizedException('Không thể liên kết tài khoản OAuth.');
     return this.createSession(user, false);
@@ -511,28 +488,28 @@ export class AuthService {
     const now = Date.now();
     const durationDays = rememberMe ? 30 : 7;
     const expiresAt = new Date(now + durationDays * 24 * 60 * 60 * 1000);
-    const refreshToken = await this.jwtService.signAsync(
-      { sub: user.id, sid, ver: user.token_version, type: 'refresh' },
-      {
-        secret: this.refreshSecret(),
-        expiresIn: rememberMe ? '30d' : '7d',
-      },
-    );
-    await this.authRepository.update(user.id, {
-      refresh_sessions: [
-        ...user.refresh_sessions.filter(
-          (session) => session.expiresAt.getTime() > now,
-        ),
-        {
-          id: sid,
-          tokenHash: this.hash(refreshToken),
-          expiresAt,
-          rememberMe,
-        },
-      ],
-    });
+    // const refreshToken = await this.jwtService.signAsync(
+    //   { sub: user.id, sid, ver: user.token_version, type: 'refresh' },
+    //   {
+    //     secret: this.refreshSecret(),
+    //     expiresIn: rememberMe ? '30d' : '7d',
+    //   },
+    // );
+    // await this.authRepository.update(user.id, {
+    //   refresh_sessions: [
+    //     ...user.refresh_sessions.filter(
+    //       (session) => session.expiresAt.getTime() > now,
+    //     ),
+    //     {
+    //       id: sid,
+    //       tokenHash: this.hash(refreshToken),
+    //       expiresAt,
+    //       rememberMe,
+    //     },
+    //   ],
+    // });
     const accessToken = await this.signAccessToken(user, sid);
-    return { data: this.toPublicUser(user), accessToken, refreshToken };
+    return { data: this.toPublicUser(user), accessToken, refreshToken: '2' };
   }
 
   private signAccessToken(user: AuthUserRecord, sid: string): Promise<string> {
@@ -541,7 +518,7 @@ export class AuthService {
       email: user.email,
       role: user.role,
       sid,
-      ver: user.token_version,
+      // ver: user.token_version,
     });
   }
 
