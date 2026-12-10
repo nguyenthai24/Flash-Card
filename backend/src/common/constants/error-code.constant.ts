@@ -22,6 +22,7 @@ export enum ErrorCode {
   INVALID_VERIFICATION_CODE = 200006,
   MUST_RESET_PASSWORD = 200007,
   EMAIL_NOT_VERIFIED = 200008,
+  INVALID_RESET_PASSWORD = 200009,
 
   // ==========================================
   // USERS: 300000 - 399999

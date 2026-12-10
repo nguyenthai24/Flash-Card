@@ -3,6 +3,7 @@ import { createHash } from 'crypto';
 
 export const ACCESS_TTL_SEC = 30 * 60; // 30 minutes
 export const REFRESH_TTL_SEC = 7 * 24 * 60 * 60; // 7 days
+export const RESET_TTL_SEC = 15 * 60; // 15 minutes
 
 const isProd = process.env.NODE_ENV === 'production';
 

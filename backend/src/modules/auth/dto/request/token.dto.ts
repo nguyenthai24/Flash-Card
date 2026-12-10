@@ -1,3 +1,4 @@
+import { IsPassword } from '@/common/decorators/validators/is-password.decorator';
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
@@ -39,13 +40,17 @@ export class VerifyEmailDto {
 }
 
 export class ResetPasswordDto extends TokenDto {
-  @IsString()
-  @MinLength(8)
-  @MaxLength(128)
+  @ApiProperty({
+    example: 'P@ssw0rd123',
+    description: 'User password',
+  })
+  @IsPassword()
   password: string;
 
-  @IsString()
-  @MinLength(8)
-  @MaxLength(128)
+  @ApiProperty({
+    example: 'P@ssw0rd123',
+    description: 'User password confirmation',
+  })
+  @IsPassword()
   re_password: string;
 }

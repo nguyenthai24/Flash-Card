@@ -37,7 +37,7 @@ import {
 import { MailService } from '../mail/mail.service';
 import { SessionService } from './services/session.service';
 import { TokenService } from './services/token.service';
-import { JwtPayload } from './constants/auth.constans';
+import { JwtPayload, RESET_TTL_SEC } from './constants/auth.constans';
 
 const VERIFICATION_CODE_TTL_MS = 10 * 60 * 1000;
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
@@ -318,28 +318,32 @@ export class AuthService {
   async requestPasswordReset(
     emailInput: string,
   ): Promise<{ data: null; message: string }> {
-    const user = await this.authRepository.findByEmail(
-      emailInput.trim().toLowerCase(),
-    );
+    const user = await this.authRepository.findByEmail(emailInput);
     if (user) {
       const token = this.createOneTimeToken();
-      await this.authRepository.update(user.id, {
-        password_reset_token_hash: this.hash(token),
-        password_reset_token_expires_at: new Date(
-          Date.now() + RESET_TOKEN_TTL_MS,
-        ),
-      });
-      try {
-        // await this.emailService.sendPasswordResetEmail(user.email, token);
-      } catch (error) {
-        if (!(error instanceof ServiceUnavailableException)) throw error;
-        this.logger.error('Password reset email delivery failed.');
-      }
+      const key = `pwreset:${this.hash(token)}`;
+
+      // 1 User chỉ có 1 token còn hiệu lực tại 1 thời điểm
+
+      const oldKey = (await this.redis.get(
+        `pwreset-user:${user.id}`,
+      )) as string;
+      if (oldKey) await this.redis.delete(oldKey);
+
+      // Đặt token mới trong Redis
+      await this.redis.set(key, user.id, RESET_TTL_SEC);
+      await this.redis.set(`pwreset-user:${user.id}`, key, RESET_TTL_SEC);
+
+      // Gửi email chứa liên kết đặt lại mật khẩu cho người dùng
+      await this.mailService.sendPasswordResetEmail(
+        user.email,
+        `${this.config.get('CLIENT_URL')}/auth/reset-password?token=${token}`,
+      );
     }
+
     return {
       data: null,
-      message:
-        'Nếu email có tài khoản, hướng dẫn đặt lại mật khẩu sẽ được gửi.',
+      message: 'Vui lòng kiểm tra email để đặt lại mật khẩu.',
     };
   }
 
@@ -348,25 +352,23 @@ export class AuthService {
     password: string,
     rePassword: string,
   ): Promise<{ data: null; message: string }> {
-    if (password !== rePassword) {
-      throw this.authError(
-        'PASSWORDS_DO_NOT_MATCH',
-        'Mật khẩu nhập lại chưa khớp.',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-    const consumed = await this.authRepository.consumePasswordResetToken(
-      this.hash(token),
-      await argon2.hash(password),
-      new Date(),
-    );
-    if (!consumed) {
-      throw this.authError(
-        'INVALID_OR_EXPIRED_TOKEN',
+    const userId = (await this.redis.getDel(
+      `pwreset:${this.hash(token)}`,
+    )) as string;
+    if (!userId) {
+      throw new BadRequestException(
+        ErrorCode.INVALID_RESET_PASSWORD,
         'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.',
-        HttpStatus.BAD_REQUEST,
       );
     }
+
+    // Cập nhật mật khẩu cho người dùng
+    await this.authRepository.update(userId, {
+      password: this.hash(password),
+    });
+    await this.redis.delete(`pwreset-user:${userId}`);
+    await this.sessionService.revokeAll(userId);
+
     return { data: null, message: 'Mật khẩu đã được cập nhật.' };
   }
 
@@ -744,7 +746,7 @@ export class AuthService {
   // }
 
   private createOneTimeToken(): string {
-    return randomBytes(32).toString('hex');
+    return randomBytes(32).toString('base64url');
   }
 
   private hash(value: string): string {

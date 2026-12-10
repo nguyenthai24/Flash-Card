@@ -23,4 +23,15 @@ export class MailService {
       },
     });
   }
+
+  async sendPasswordResetEmail(email: string, url: string) {
+    await this.mailerService.sendMail({
+      to: email,
+      subject: 'Reset your password',
+      template: './reset-password', // `.hbs` extension is appended automatically
+      context: {
+        url,
+      },
+    });
+  }
 }

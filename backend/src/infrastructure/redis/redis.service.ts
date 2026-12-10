@@ -63,6 +63,11 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     return (await this.redis.exists(key)) === 1;
   }
 
+  async getDel<T>(key: string): Promise<T | null> {
+    const value = await this.redis.getdel(key);
+    return value === null ? null : (JSON.parse(value) as T);
+  }
+
   /**
    *
    */

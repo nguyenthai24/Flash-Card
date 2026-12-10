@@ -73,40 +73,11 @@ export class User extends BaseEntity {
   @Prop({ type: Date, default: null })
   email_verified_at?: Date | null;
 
-  // @Prop({ select: false })
-  // verification_token_hash?: string;
-
-  // @Prop({ select: false })
-  // verification_token_expires_at?: Date;
-
-  @Prop({ select: false })
-  password_reset_token_hash?: string;
-
-  @Prop({ select: false })
-  password_reset_token_expires_at?: Date;
-
-  @Prop({ type: [Object], default: [], select: false })
-  refresh_sessions!: {
-    id: string;
-    tokenHash: string;
-    expiresAt: Date;
-    rememberMe?: boolean;
-  }[];
-
   @Prop({ default: 0 })
   failed_login_attempts!: number;
 
   @Prop({ type: Boolean, default: false, select: false })
   must_reset_password!: boolean;
-
-  @Prop({ default: 0 })
-  token_version!: number;
-
-  @Prop({ type: [Object], default: [] })
-  oauth_accounts!: {
-    provider: 'google' | 'facebook' | 'github';
-    providerId: string;
-  }[];
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
