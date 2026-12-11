@@ -35,7 +35,7 @@ import {
   TEN_MINUTE,
 } from '@/infrastructure/redis/redis.constants';
 import { MailService } from '../mail/mail.service';
-import { SessionService } from './services/session.service';
+import { DeviceInfo, SessionService } from './services/session.service';
 import { TokenService } from './services/token.service';
 import { JwtPayload, RESET_TTL_SEC } from './constants/auth.constans';
 
@@ -212,6 +212,7 @@ export class AuthService {
     emailInput: string,
     password: string,
     rememberMe: boolean,
+    deviceInfo: DeviceInfo = {},
   ): Promise<any> {
     const email = emailInput;
 
@@ -266,7 +267,10 @@ export class AuthService {
     });
     const tokenHash = sha256(refreshToken);
 
-    await this.sessionService.create(user.id, sid, tokenHash);
+    await this.sessionService.create(user.id, sid, tokenHash, {
+      ...deviceInfo,
+      rememberMe,
+    });
 
     return {
       data: { accessToken, refreshToken },
@@ -287,8 +291,9 @@ export class AuthService {
 
   async logout(
     userId: string,
-    rawRefreshToken?: string,
+    sessionId: string,
   ): Promise<{ data: null; message: string }> {
+    await this.sessionService.revoke(userId, sessionId);
     return { data: null, message: 'Đã đăng xuất.' };
   }
 

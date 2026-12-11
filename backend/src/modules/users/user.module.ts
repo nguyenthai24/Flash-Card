@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
-import { User, UserSchema } from './schemas/user.schemas';
+import { User, UserSchema } from '@/schemas/user.schema';
 import { USER_REPOSITORY } from './constants/user-repository.token';
 import { UserRepository } from './repositories/user.repository';
 import { UsersController } from './users.controller';

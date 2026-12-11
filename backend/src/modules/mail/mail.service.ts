@@ -1,6 +1,5 @@
 import { MailerService } from '@nestjs-modules/mailer';
 import { Injectable } from '@nestjs/common';
-import { User } from '../users/schemas/user.schemas';
 import { AuthUserRecord } from '../auth/interfaces/auth-repository.interface';
 
 @Injectable()

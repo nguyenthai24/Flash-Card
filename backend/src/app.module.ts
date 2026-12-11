@@ -13,6 +13,8 @@ import { OrderModule } from './modules/orders/order.module';
 import { UserModule } from './modules/users/user.module';
 import { MailModule } from './modules/mail/mail.module';
 import { ThrottlerModule } from '@nestjs/throttler/dist/throttler.module';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard } from '@nestjs/throttler';
 
 @Module({
   imports: [
@@ -45,6 +47,6 @@ import { ThrottlerModule } from '@nestjs/throttler/dist/throttler.module';
     // HealthModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

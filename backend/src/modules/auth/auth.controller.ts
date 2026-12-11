@@ -65,12 +65,20 @@ export class AuthController {
   @ApiOperation({ summary: 'Đăng nhập và thiết lập cookie phiên httpOnly' })
   async login(
     @Body() dto: LoginDto,
+    @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
     const result = await this.authService.login(
       dto.email,
       dto.password,
       dto.rememberMe ?? false,
+      {
+        ipAddress: request.ip,
+        userAgent:
+          typeof request.headers['user-agent'] === 'string'
+            ? request.headers['user-agent']
+            : undefined,
+      },
     );
 
     this.setSessionCookies(response, {
@@ -106,15 +114,12 @@ export class AuthController {
   @Post('auth/logout')
   @ApiOperation({ summary: 'Đăng xuất và xóa cookie phiên' })
   async logout(
-    @CurrentUser() user: { sub: string },
+    @CurrentUser() user: { sub: string; sid: string },
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
     this.assertTrustedOrigin(request);
-    const result = await this.authService.logout(
-      user.sub,
-      this.readCookie(request, REFRESH_COOKIE),
-    );
+    const result = await this.authService.logout(user.sub, user.sid);
     response.clearCookie(
       ACCESS_COOKIE,
       this.authService.accessTokenCookieOptions(),
@@ -267,14 +272,17 @@ export class AuthController {
 
   @Delete('sessions/:sid')
   @HttpCode(204)
-  revokeOne(@CurrentUser() u, @Param('sid', ParseUUIDPipe) sid: string) {
-    return this.sessions.revoke(u.userId, sid); // key ghép từ userId trong token => không chạm phiên người khác
+  revokeOne(
+    @CurrentUser() u: { sub: string },
+    @Param('sid', ParseUUIDPipe) sid: string,
+  ) {
+    return this.sessions.revoke(u.sub, sid);
   }
 
   @Delete('sessions')
   @HttpCode(204)
-  revokeOthers(@CurrentUser() u) {
-    return this.sessions.revokeAll(u.userId, u.sid);
+  revokeOthers(@CurrentUser() u: { sub: string; sid: string }) {
+    return this.sessions.revokeAll(u.sub, u.sid);
   }
 
   private readCookie(request: Request, name: string): string | undefined {

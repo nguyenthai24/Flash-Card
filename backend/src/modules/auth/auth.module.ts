@@ -7,21 +7,25 @@ import { SessionService } from './services/session.service';
 import { TokenService } from './services/token.service';
 
 import { AUTH_REPOSITORY } from '@/common/constants/repository.constant';
-import { User, UserSchema } from '../users/schemas/user.schemas';
+import { User, UserSchema } from '@/schemas/user.schema';
+import { DeviceSession, DeviceSessionSchema } from '@/schemas/device-session.schema';
 import { AuthController } from './auth.controller';
 // import { AuthEmailService } from './auth-email.service';
 import { AuthService } from './auth.service';
-import { JwtAuthGuard } from './jwt-auth.guard';
 import { AuthRepository } from './repositories/auth.repository';
 import { MailModule } from '../mail/mail.module';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtRefreshGuard } from '@/common/guards/jw-refresh.guard';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @Module({
   imports: [
     MailModule,
     ConfigModule,
-    MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
+    MongooseModule.forFeature([
+      { name: User.name, schema: UserSchema },
+      { name: DeviceSession.name, schema: DeviceSessionSchema },
+    ]),
     JwtModule.register({}),
   ],
   controllers: [AuthController],
@@ -33,11 +37,11 @@ import { JwtRefreshGuard } from '@/common/guards/jw-refresh.guard';
     // AuthEmailService,
     JwtAuthGuard,
     AuthRepository,
-    {
-      provide: APP_GUARD,
-      useClass: JwtAuthGuard,
-    },
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    // {
+    //   provide: APP_GUARD,
+    //   useClass: JwtAuthGuard,
+    // },
+
     { provide: AUTH_REPOSITORY, useExisting: AuthRepository },
   ],
   exports: [AUTH_REPOSITORY, AuthService, JwtAuthGuard],
