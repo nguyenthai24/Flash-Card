@@ -9,6 +9,7 @@ import { UAParser } from 'ua-parser-js';
 import {
   DeviceSession,
   DeviceSessionDocument,
+  RevokeReason,
 } from '@/schemas/device-session.schema';
 import { Request } from 'express';
 
@@ -68,9 +69,115 @@ export class SessionService {
       deviceName: `${browser} on ${os}`.slice(0, 100),
       browser,
       os,
+      ipAddress: req.ip,
+      userAgent: rawUa?.slice(0, 512),
       rememberMe: rememberMe,
       expiresAt: expiresAt,
       lastUsedAt: new Date(),
     });
+  }
+
+  async rotate(
+    sessionId: string,
+    oldHash: string,
+    newHash: string,
+  ): Promise<'ok' | 'missing' | 'reuse'> {
+    const now = new Date();
+
+    // Khớp hash cũ thì đổi sang hash mới, trong một thao tác atomic
+    const hit = await this.deviceSessionModel.findOneAndUpdate(
+      {
+        sessionId,
+        tokenHash: oldHash,
+        revokedAt: null,
+        expiresAt: { $gt: now },
+      },
+      { $set: { tokenHash: newHash, lastUsedAt: now } },
+    );
+    if (hit) return 'ok';
+
+    // Không khớp: phiên không còn, hay token cũ bị dùng lại?
+    const s = await this.deviceSessionModel
+      .findOne({ sessionId })
+      .select('revokedAt expiresAt');
+    if (!s || s.revokedAt || s.expiresAt <= now) return 'missing';
+
+    // Phiên còn sống mà hash lệch = token cũ bị dùng lại: thu hồi luôn
+    await this.deviceSessionModel.updateOne(
+      { sessionId, revokedAt: null },
+      { $set: { revokedAt: now, revokeReason: 'reuse' } },
+    );
+    return 'reuse';
+  }
+
+  // Dùng trong guard nếu muốn thu hồi có hiệu lực ngay (mỗi request thêm một truy vấn)
+  async isActive(userId: string, sessionId: string) {
+    return !!(await this.deviceSessionModel.exists({
+      userId,
+      sessionId,
+      revokedAt: null,
+      expiresAt: { $gt: new Date() },
+    }));
+  }
+
+  async list(userId: string, currentSid: string) {
+    const rows = await this.deviceSessionModel
+      .find({ userId, revokedAt: null, expiresAt: { $gt: new Date() } })
+      .sort({ lastUsedAt: -1 })
+      .lean();
+    return rows.map((r) => ({
+      sessionId: r.sessionId,
+      deviceName: r.deviceName,
+      ipAddress: r.ipAddress,
+      createdAt: r.createdAt,
+      lastUsedAt: r.lastUsedAt,
+      current: r.sessionId === currentSid,
+    }));
+  }
+
+  async history(userId: string, limit = 20, before?: Date) {
+    const now = new Date();
+    const rows = await this.deviceSessionModel
+      .find({ userId, ...(before ? { createdAt: { $lt: before } } : {}) })
+      .sort({ createdAt: -1 })
+      .limit(Math.min(limit, 50))
+      .lean();
+    return rows.map((r) => ({
+      sessionId: r.sessionId,
+      deviceName: r.deviceName,
+      ipAddress: r.ipAddress,
+      createdAt: r.createdAt,
+      lastUsedAt: r.lastUsedAt,
+      status: r.revokedAt
+        ? 'revoked'
+        : r.expiresAt <= now
+          ? 'expired'
+          : 'active',
+      revokeReason: r.revokeReason,
+    }));
+  }
+
+  // userId luôn lấy từ token, không bao giờ từ request => không thu hồi được phiên của người khác
+  async revoke(userId: string, sessionId: string, reason: RevokeReason) {
+    await this.deviceSessionModel.updateOne(
+      { userId, sessionId, revokedAt: null },
+      { $set: { revokedAt: new Date(), revokeReason: reason } },
+    );
+  }
+
+  async revokeAll(
+    userId: string,
+    exceptSid?: string,
+    reason: RevokeReason = 'revoked',
+  ) {
+    await this.deviceSessionModel.updateMany(
+      {
+        userId,
+        revokedAt: null,
+        expiresAt: { $gt: new Date() },
+        ...(exceptSid ? { sessionId: { $ne: exceptSid } } : {}),
+      },
+      { $set: { revokedAt: new Date(), revokeReason: reason } },
+    );
   }
 }
