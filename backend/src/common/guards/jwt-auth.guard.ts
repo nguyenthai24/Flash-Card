@@ -41,8 +41,8 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     // Tuỳ chọn: bỏ nếu chấp nhận trễ tối đa 15 phút sau khi thu hồi
-    if (!(await this.sessions.exists(payload.sub, payload.sid)))
-      throw new UnauthorizedException();
+    // if (!(await this.sessions.exists(payload.sub, payload.sid)))
+    //   throw new UnauthorizedException();
 
     req['user'] = { userId: payload.sub, sid: payload.sid }; // tương đương return của validate()
     return true;

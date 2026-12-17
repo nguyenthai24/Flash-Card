@@ -65,6 +65,10 @@ export interface IAuthRepository {
   ): Promise<AuthUserRecord | null>;
   create(data: CreateAuthUserData): Promise<any>;
   update(id: string, data: AuthUserUpdate): Promise<AuthUserRecord | null>;
+  findByConditionAndUpdate(
+    condition: Record<string, any>,
+    update: Record<string, any>,
+  ): Promise<AuthUserRecord | null>;
   consumeVerificationToken(
     email: string,
     hash: string,

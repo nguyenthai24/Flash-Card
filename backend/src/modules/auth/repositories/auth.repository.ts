@@ -91,6 +91,16 @@ export class AuthRepository implements IAuthRepository {
     return this.toRecord(user);
   }
 
+  async findByConditionAndUpdate(
+    condition: Record<string, any>,
+    update: Record<string, any>,
+  ): Promise<AuthUserRecord | null> {
+    const user = await this.userModel
+      .findOneAndUpdate(condition, update, { new: true, runValidators: true })
+      .exec();
+    return user ? this.toRecord(user) : null;
+  }
+
   async consumeVerificationToken(
     email: string,
     hash: string,

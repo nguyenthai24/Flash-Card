@@ -1,7 +1,11 @@
 import { IsPassword } from '@/common/decorators/validators/is-password.decorator';
 import { IsPhoneNumber } from '@/common/decorators/validators/is-phone-number.decorator';
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import { IsEmail, IsOptional } from 'class-validator';
+
+const NormalizeEmail = () =>
+  Transform(({ value }) => String(value).trim().toLocaleLowerCase());
 
 export class RegisterDto {
   @ApiProperty({
@@ -9,6 +13,7 @@ export class RegisterDto {
     description: 'User email address',
   })
   @IsOptional()
+  @NormalizeEmail()
   @IsEmail()
   email: string;
 

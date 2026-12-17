@@ -7,7 +7,7 @@ import {
 
 import Redis from 'ioredis';
 import { REDIS_CLIENT } from './redis.constants';
-import { REFRESH_TTL_SEC } from '@/modules/auth/constants/auth.constans';
+// import { REFRESH_TTL_SEC } from '@/modules/auth/constants/auth.constans';
 
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
@@ -63,6 +63,34 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     return (await this.redis.exists(key)) === 1;
   }
 
+  async incrementAndCheckLimit(
+    counterKey: string,
+    keyToDeleteOnLimit: string,
+    limit: number,
+    ttlSeconds: number,
+  ): Promise<boolean> {
+    const result = await this.redis.eval(
+      `
+        local attempts = redis.call('INCR', KEYS[1])
+        if attempts == 1 then
+          redis.call('EXPIRE', KEYS[1], ARGV[1])
+        end
+        if attempts > tonumber(ARGV[2]) then
+          redis.call('DEL', KEYS[2])
+          return 0
+        end
+        return 1
+      `,
+      2,
+      counterKey,
+      keyToDeleteOnLimit,
+      ttlSeconds,
+      limit,
+    );
+
+    return result === 1;
+  }
+
   async getDel<T>(key: string): Promise<T | null> {
     const value = await this.redis.getdel(key);
     return value === null ? null : (JSON.parse(value) as T);
@@ -71,22 +99,22 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   /**
    *
    */
-  async createSession(
-    key: string,
-    idx: string,
-    sid: string,
-    tokenHash: string,
-    lastUsedAt: number,
-  ) {
-    return this.redis
-      .multi()
-      .hset(key, {
-        tokenHash: tokenHash,
-        createdAt: lastUsedAt,
-        lastUsedAt: lastUsedAt,
-      })
-      .expire(key, REFRESH_TTL_SEC)
-      .zadd(idx, lastUsedAt + REFRESH_TTL_SEC * 1000, sid)
-      .expire(idx, REFRESH_TTL_SEC);
-  }
+  // async createSession(
+  //   key: string,
+  //   idx: string,
+  //   sid: string,
+  //   tokenHash: string,
+  //   lastUsedAt: number,
+  // ) {
+  //   return this.redis
+  //     .multi()
+  //     .hset(key, {
+  //       tokenHash: tokenHash,
+  //       createdAt: lastUsedAt,
+  //       lastUsedAt: lastUsedAt,
+  //     })
+  //     .expire(key, REFRESH_TTL_SEC)
+  //     .zadd(idx, lastUsedAt + REFRESH_TTL_SEC * 1000, sid)
+  //     .expire(idx, REFRESH_TTL_SEC);
+  // }
 }

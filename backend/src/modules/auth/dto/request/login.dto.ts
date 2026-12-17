@@ -10,7 +10,8 @@ import {
   MaxLength,
 } from 'class-validator';
 
-const NormalizeEmail = () => Transform(({ value }) => String(value).trim());
+const NormalizeEmail = () =>
+  Transform(({ value }) => String(value).trim().toLocaleLowerCase());
 
 export class LoginDto {
   @ApiProperty({

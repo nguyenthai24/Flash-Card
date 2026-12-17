@@ -15,7 +15,13 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
-import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto';
+import {
+  createHash,
+  randomBytes,
+  randomInt,
+  randomUUID,
+  timingSafeEqual,
+} from 'node:crypto';
 
 import { ErrorCode } from '@/common/constants/error-code.constant';
 import { AUTH_REPOSITORY } from '@/common/constants/repository.constant';
@@ -37,7 +43,14 @@ import {
 import { MailService } from '../mail/mail.service';
 import { DeviceInfo, SessionService } from './services/session.service';
 import { TokenService } from './services/token.service';
-import { JwtPayload, RESET_TTL_SEC } from './constants/auth.constans';
+import {
+  AuthSession,
+  JwtPayload,
+  REFRESH_TTL_REMEMBER_SEC,
+  REFRESH_TTL_SESSION_SEC,
+  // RESET_TTL_SEC,
+} from './constants/auth.constans';
+import { Request } from 'express';
 
 const VERIFICATION_CODE_TTL_MS = 10 * 60 * 1000;
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
@@ -65,6 +78,8 @@ type OAuthProfile = {
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
+  private dummyHash: string;
+  private clientUrl: string;
 
   constructor(
     @Inject(AUTH_REPOSITORY)
@@ -76,258 +91,310 @@ export class AuthService {
     private readonly sessionService: SessionService,
     // private readonly emailService: AuthEmailService,
     private readonly mailService: MailService,
-  ) {}
+  ) {
+    this.clientUrl = config.getOrThrow('CLIENT_URL');
+  }
+
+  async onModuleInit() {
+    this.dummyHash = await argon2.hash('dummy-password-for-timing');
+  }
+
+  // ---------- phiên ----------
+  async startSession(
+    userId: string,
+    req: Request,
+    rememberMe: boolean,
+  ): Promise<AuthSession> {
+    const sessionId = randomUUID();
+    const ttl = rememberMe ? REFRESH_TTL_REMEMBER_SEC : REFRESH_TTL_SESSION_SEC;
+    const expiresAt = new Date(Date.now() + ttl * 1000);
+    const tokens = await this.tokenService.sign({
+      userId,
+      sessionId,
+      rememberMe,
+      expiresAt,
+    });
+
+    await this.sessionService.createSession({
+      userId,
+      sessionId,
+      tokenHash: sha256(tokens.refreshToken),
+      rememberMe,
+      expiresAt,
+      req,
+    });
+    return { tokens, rememberMe, expiresAt };
+  }
+
+  assertCanLogin(user: {
+    email_verified_at?: Date | null;
+    must_reset_password?: boolean;
+  }) {
+    if (!user.email_verified_at)
+      throw new ForbiddenException({
+        message: 'Email chưa được xác minh.',
+        code: ErrorCode.EMAIL_NOT_VERIFIED,
+      });
+    if (user.must_reset_password)
+      throw new ForbiddenException({
+        message: 'Người dùng cần đặt lại mật khẩu.',
+        code: ErrorCode.MUST_RESET_PASSWORD,
+      });
+  }
 
   // Đăng ký người dùng mới
   async register(dto: RegisterDto): Promise<any> {
-    const email = dto.email?.trim();
+    const { email, password, re_password } = dto;
 
-    if (!email) {
-      throw new BadRequestException({
-        message: 'Vui lòng cung cấp email để nhận mã xác minh.',
-      });
-    }
-
-    if (dto.password !== dto.re_password) {
+    if (password !== re_password) {
       throw new BadRequestException({
         message: 'Mật khẩu nhập lại chưa khớp.',
       });
     }
-
-    const userExists = await this.authRepository.findByEmail(email);
-
-    if (userExists) {
+    const passwordHash = await argon2.hash(password);
+    const existingUser = await this.authRepository.findByEmail(email);
+    if (existingUser?.email) {
       throw new ConflictException({
         message: 'Người dùng này đã tồn tại.',
       });
     }
 
-    const otp = generateOTP();
-
-    const verificationKey = REDIS_KEY.VERIFICATION(email.trim());
-    await this.redis.set(verificationKey, otp, TEN_MINUTE);
-
-    try {
-      const user = await this.authRepository.create({
-        email: email,
-        password: await argon2.hash(dto.password),
+    if (existingUser) {
+      // Email đã đăng ký nhưng chưa xác minh: người đang đăng ký lúc này
+      // là người sẽ chứng minh sở hữu email bằng OTP, nên ghi đè mật khẩu cũ.
+      // (chặn kẻ xấu đăng ký trước bằng email của người khác)
+      await this.authRepository.update(existingUser.id, {
+        password: passwordHash,
       });
-
-      // Gửi mã OTP đến email
-      await this.mailService.sendUserConfirmation(user, otp);
-
-      return {
-        data: {
-          email: user.email,
-        },
-        message:
-          'Tài khoản đã được tạo. Vui lòng nhập mã OTP đã gửi đến email.',
-      };
-
-      // Gửi mã OTP đến email hoặc số điện thoại
-    } catch (error) {
-      console.log('Error creating user:', error);
-      throw error;
-      // this.logger.error('Error creating user', error);
-      // throw new InternalServerErrorException({
-      //   error_code: ErrorCode.INTERNAL_SERVER_ERROR,
-      //   message: 'Đã xảy ra lỗi khi tạo tài khoản.',
-      // });
+    } else {
+      try {
+        // Tạo người dùng mới
+        await this.authRepository.create({
+          email,
+          password: passwordHash,
+        });
+      } catch (err: any) {
+        // Hai request cùng lúc: unique index trên email chặn request thứ hai
+        if (err?.code === 11000) {
+          throw new ConflictException({
+            message: 'Người dùng này đã tồn tại.',
+          });
+        }
+        throw err;
+      }
     }
+
+    await this.issueOtp(email);
+
+    return {
+      data: { email },
+      message: 'Vui lòng nhập mã OTP đã gửi đến email.',
+    };
+  }
+
+  // Dùng chung cho register và resend
+  async issueOtp(email: string): Promise<void> {
+    const cooldownKey = `otp-cooldown:${email}`;
+    if (await this.redis.get(cooldownKey)) return; // đã gửi trong 60s qua, bỏ qua
+
+    const otp = generateOTP(); // phải dùng crypto.randomInt(100000, 1000000)
+    const key = REDIS_KEY.VERIFICATION(email);
+
+    await this.redis.set(key, sha256(otp), TEN_MINUTE); // lưu hash, không lưu OTP thô
+    await this.redis.delete(`${key}:attempts`);
+    await this.redis.set(cooldownKey, '1', 60);
+
+    // Gửi ở nền: mail lỗi không làm hỏng đăng ký, người dùng bấm "gửi lại"
+    void this.mailService
+      .sendUserConfirmation(email, otp)
+      .catch((e) => this.logger.error(`Gửi OTP thất bại: ${e.message}`));
   }
 
   // Xác minh email bằng mã OTP
-  async verifyEmail(email: string, code: string): Promise<any> {
-    // Xác minh otp
-
-    const verificationKey = REDIS_KEY.VERIFICATION(email.trim());
-    const storedOtp = await this.redis.get(verificationKey);
-
-    if (storedOtp !== code) {
-      throw new BadRequestException({
-        message: 'Mã OTP không hợp lệ hoặc đã hết hạn.',
-      });
-    }
-
-    // Xác minh email trong cơ sở dữ liệu
-    const user = await this.authRepository.findByEmail(email);
-    if (!user) {
-      throw new NotFoundException({
-        message: 'Người dùng không tồn tại.',
-      });
-    }
-
-    if (user.email_verified_at) {
-      throw new BadRequestException({
-        message: 'Email đã được xác minh trước đó.',
-      });
-    }
-
-    await this.authRepository.update(user.id, {
-      email_verified_at: new Date(),
+  async verifyOtp(email: string, otp: string): Promise<void> {
+    const key = REDIS_KEY.VERIFICATION(email);
+    const attemptsKey = `${key}:attempts`;
+    const invalid = new BadRequestException({
+      message: 'Mã OTP không đúng hoặc đã hết hạn.',
     });
 
-    // Xóa mã OTP khỏi Redis sau khi xác minh thành công
-    await this.redis.delete(verificationKey);
+    const stored = await this.redis.get<string>(key);
+    if (!stored) throw invalid;
 
-    return { data: null, message: 'Email đã được xác minh thành công.' };
-  }
-
-  async resendVerification(emailInput: string): Promise<any> {
-    const email = emailInput.trim();
-    const response = {
-      data: null,
-      message: 'Nếu tài khoản cần xác minh, mã OTP sẽ được gửi đến email.',
-    };
-    const user = await this.authRepository.findByEmail(email);
-    if (!user || user.email_verified_at) return response;
-
-    const cooldownKey = `flashcard:auth:verification-resend:${email}`;
-
-    const acquired = await this.redis.setIfNotExists(
-      cooldownKey,
-      1,
-      RESEND_COOLDOWN_SECONDS,
+    const withinAttemptLimit = await this.redis.incrementAndCheckLimit(
+      attemptsKey,
+      key,
+      5,
+      TEN_MINUTE,
     );
+    if (!withinAttemptLimit) throw invalid;
 
-    if (!acquired) {
-      throw new BadRequestException({
-        message: 'Vui lòng chờ trước khi yêu cầu gửi lại mã OTP.',
-      });
-    }
+    const ok = timingSafeEqual(Buffer.from(stored), Buffer.from(sha256(otp)));
+    if (!ok) throw invalid;
 
-    const otp = generateOTP();
-    const verificationKey = REDIS_KEY.VERIFICATION(email);
-    await this.redis.set(verificationKey, otp, TEN_MINUTE);
-
-    await this.mailService.sendUserConfirmation(user, otp);
-
-    return {
-      data: null,
-      message: 'Mã OTP đã được gửi lại thành công',
-    };
+    await this.redis.delete(key);
+    await this.redis.delete(attemptsKey);
+    await this.authRepository.findByConditionAndUpdate(
+      { email },
+      { email_verified_at: new Date() },
+    ); // set email_verified_at = now
   }
 
-  async login(
-    emailInput: string,
-    password: string,
-    rememberMe: boolean,
-    deviceInfo: DeviceInfo = {},
-  ): Promise<any> {
-    const email = emailInput;
+  // async resendVerification(emailInput: string): Promise<any> {
+  //   const email = emailInput.trim();
+  //   const response = {
+  //     data: null,
+  //     message: 'Nếu tài khoản cần xác minh, mã OTP sẽ được gửi đến email.',
+  //   };
+  //   const user = await this.authRepository.findByEmail(email);
+  //   if (!user || user.email_verified_at) return response;
 
-    // console.log(email, password, rememberMe);
+  //   const cooldownKey = `flashcard:auth:verification-resend:${email}`;
 
-    const user = await this.authRepository.findByEmail(email);
+  //   const acquired = await this.redis.setIfNotExists(
+  //     cooldownKey,
+  //     1,
+  //     RESEND_COOLDOWN_SECONDS,
+  //   );
 
-    let passwordMatches = false;
+  //   if (!acquired) {
+  //     throw new BadRequestException({
+  //       message: 'Vui lòng chờ trước khi yêu cầu gửi lại mã OTP.',
+  //     });
+  //   }
 
-    if (user?.password) {
-      passwordMatches = await argon2.verify(user.password, password);
-    }
+  //   const otp = generateOTP();
+  //   const verificationKey = REDIS_KEY.VERIFICATION(email);
+  //   await this.redis.set(verificationKey, otp, TEN_MINUTE);
 
-    console.log(`passwordMatches: ${passwordMatches}`);
+  //   await this.mailService.sendUserConfirmation(user, otp);
 
-    if (!user || !passwordMatches) {
-      if (user) {
-        if (user.must_reset_password)
-          throw new BadRequestException({
-            message: 'Yêu cầu đặt lại mật khẩu.',
-            errorCode: ErrorCode.MUST_RESET_PASSWORD,
-          });
+  //   return {
+  //     data: null,
+  //     message: 'Mã OTP đã được gửi lại thành công',
+  //   };
+  // }
 
-        const attempts = user.failed_login_attempts + 1;
+  // async login(
+  //   emailInput: string,
+  //   password: string,
+  //   rememberMe: boolean,
+  //   deviceInfo: DeviceInfo = {},
+  // ): Promise<any> {
+  //   const email = emailInput;
 
-        console.log(`Failed login attempt ${attempts} for user ${user.id}`);
-        await this.authRepository.update(user.id, {
-          failed_login_attempts: attempts,
-        });
-      }
+  //   // console.log(email, password, rememberMe);
 
-      throw new BadRequestException({
-        message: 'Email hoặc mật khẩu chưa chính xác.',
-        data: {
-          attempts: user?.failed_login_attempts || 0,
-        },
-      });
-    }
+  //   const user = await this.authRepository.findByEmail(email);
 
-    if (!user.email_verified_at) {
-      throw new ForbiddenException({
-        code: ErrorCode.EMAIL_NOT_VERIFIED,
-        message: 'Vui lòng xác minh email trước khi đăng nhập.',
-      });
-    }
+  //   let passwordMatches = false;
 
-    const sid = randomUUID();
+  //   if (user?.password) {
+  //     passwordMatches = await argon2.verify(user.password, password);
+  //   }
 
-    const { accessToken, refreshToken } = await this.tokenService.sign({
-      sub: user.id,
-      sid,
-    });
-    const tokenHash = sha256(refreshToken);
+  //   console.log(`passwordMatches: ${passwordMatches}`);
 
-    await this.sessionService.create(user.id, sid, tokenHash, {
-      ...deviceInfo,
-      rememberMe,
-    });
+  //   if (!user || !passwordMatches) {
+  //     if (user) {
+  //       if (user.must_reset_password)
+  //         throw new BadRequestException({
+  //           message: 'Yêu cầu đặt lại mật khẩu.',
+  //           errorCode: ErrorCode.MUST_RESET_PASSWORD,
+  //         });
 
-    return {
-      data: { accessToken, refreshToken },
-    };
-  }
+  //       const attempts = user.failed_login_attempts + 1;
 
-  async refresh(p: JwtPayload, oldToken: string) {
-    const tokens = await this.tokenService.sign({ sub: p.sub, sid: p.sid });
-    const r = await this.sessionService.rotate(
-      p.sub,
-      p.sid,
-      sha256(oldToken),
-      sha256(tokens.refreshToken),
-    );
-    if (r !== 'ok') throw new UnauthorizedException(); // 'reuse' đã bị xoá phiên trong Lua
-    return tokens;
-  }
+  //       console.log(`Failed login attempt ${attempts} for user ${user.id}`);
+  //       await this.authRepository.update(user.id, {
+  //         failed_login_attempts: attempts,
+  //       });
+  //     }
 
-  async logout(
-    userId: string,
-    sessionId: string,
-  ): Promise<{ data: null; message: string }> {
-    await this.sessionService.revoke(userId, sessionId);
-    return { data: null, message: 'Đã đăng xuất.' };
-  }
+  //     throw new BadRequestException({
+  //       message: 'Email hoặc mật khẩu chưa chính xác.',
+  //       data: {
+  //         attempts: user?.failed_login_attempts || 0,
+  //       },
+  //     });
+  //   }
 
-  async requestPasswordReset(
-    emailInput: string,
-  ): Promise<{ data: null; message: string }> {
-    const user = await this.authRepository.findByEmail(emailInput);
-    if (user) {
-      const token = this.createOneTimeToken();
-      const key = `pwreset:${this.hash(token)}`;
+  //   if (!user.email_verified_at) {
+  //     throw new ForbiddenException({
+  //       code: ErrorCode.EMAIL_NOT_VERIFIED,
+  //       message: 'Vui lòng xác minh email trước khi đăng nhập.',
+  //     });
+  //   }
 
-      // 1 User chỉ có 1 token còn hiệu lực tại 1 thời điểm
+  //   const sid = randomUUID();
 
-      const oldKey = (await this.redis.get(
-        `pwreset-user:${user.id}`,
-      )) as string;
-      if (oldKey) await this.redis.delete(oldKey);
+  //   const { accessToken, refreshToken } = await this.tokenService.sign({
+  //     sub: user.id,
+  //     sid,
+  //   });
+  //   const tokenHash = sha256(refreshToken);
 
-      // Đặt token mới trong Redis
-      await this.redis.set(key, user.id, RESET_TTL_SEC);
-      await this.redis.set(`pwreset-user:${user.id}`, key, RESET_TTL_SEC);
+  //   await this.sessionService.create(user.id, sid, tokenHash, {
+  //     ...deviceInfo,
+  //     rememberMe,
+  //   });
 
-      // Gửi email chứa liên kết đặt lại mật khẩu cho người dùng
-      await this.mailService.sendPasswordResetEmail(
-        user.email,
-        `${this.config.get('CLIENT_URL')}/auth/reset-password?token=${token}`,
-      );
-    }
+  //   return {
+  //     data: { accessToken, refreshToken },
+  //   };
+  // }
 
-    return {
-      data: null,
-      message: 'Vui lòng kiểm tra email để đặt lại mật khẩu.',
-    };
-  }
+  // async refresh(p: JwtPayload, oldToken: string) {
+  //   const tokens = await this.tokenService.sign({ sub: p.sub, sid: p.sid });
+  //   const r = await this.sessionService.rotate(
+  //     p.sub,
+  //     p.sid,
+  //     sha256(oldToken),
+  //     sha256(tokens.refreshToken),
+  //   );
+  //   if (r !== 'ok') throw new UnauthorizedException(); // 'reuse' đã bị xoá phiên trong Lua
+  //   return tokens;
+  // }
+
+  // async logout(
+  //   userId: string,
+  //   sessionId: string,
+  // ): Promise<{ data: null; message: string }> {
+  //   await this.sessionService.revoke(userId, sessionId);
+  //   return { data: null, message: 'Đã đăng xuất.' };
+  // }
+
+  // async requestPasswordReset(
+  //   emailInput: string,
+  // ): Promise<{ data: null; message: string }> {
+  //   const user = await this.authRepository.findByEmail(emailInput);
+  //   if (user) {
+  //     const token = this.createOneTimeToken();
+  //     const key = `pwreset:${this.hash(token)}`;
+
+  //     // 1 User chỉ có 1 token còn hiệu lực tại 1 thời điểm
+
+  //     const oldKey = (await this.redis.get(
+  //       `pwreset-user:${user.id}`,
+  //     )) as string;
+  //     if (oldKey) await this.redis.delete(oldKey);
+
+  //     // Đặt token mới trong Redis
+  //     await this.redis.set(key, user.id, RESET_TTL_SEC);
+  //     await this.redis.set(`pwreset-user:${user.id}`, key, RESET_TTL_SEC);
+
+  //     // Gửi email chứa liên kết đặt lại mật khẩu cho người dùng
+  //     await this.mailService.sendPasswordResetEmail(
+  //       user.email,
+  //       `${this.config.get('CLIENT_URL')}/auth/reset-password?token=${token}`,
+  //     );
+  //   }
+
+  //   return {
+  //     data: null,
+  //     message: 'Vui lòng kiểm tra email để đặt lại mật khẩu.',
+  //   };
+  // }
 
   async resetPassword(
     token: string,
