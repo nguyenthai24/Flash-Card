@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { UnitList } from '~/features/learning/components/UnitList';
+import { UnitList } from '~/features/units';
 
 export const metadata: Metadata = { title: { absolute: 'Bài học | FlashCard' } };
 

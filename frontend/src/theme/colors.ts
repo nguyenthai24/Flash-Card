@@ -90,3 +90,20 @@ export const PRODUCT = {
   danger: '#c2413b',
   warm: '#f6c76b',
 } as const;
+
+export const LEARNING = {
+  ink: '#24231f',
+  muted: '#6b675e',
+  subtle: '#565d50',
+  accent: '#9fbd91',
+  accentHover: '#b4cda9',
+  accentText: '#5f7d53',
+  accentSoft: '#e5eddc',
+  background: '#f5f2e7',
+  surface: '#fffdf5',
+  border: '#c8c0ab',
+  borderSubtle: '#d5cfbf',
+  borderAccent: '#aebfa3',
+  gridLine: 'rgba(200, 192, 171, 0.26)',
+  danger: '#b94b3c',
+} as const;

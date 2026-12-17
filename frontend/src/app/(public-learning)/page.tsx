@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { HomeScreen } from '~/features/learning/components/HomeScreen';
+import { IntroductionScreen } from '~/features/introduction';
 
 export const metadata: Metadata = {
   title: { absolute: 'FlashCard | Học tiếng Anh mỗi ngày' },
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <HomeScreen />;
+  return <IntroductionScreen />;
 }

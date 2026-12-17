@@ -1,11 +1,10 @@
 import Link from 'next/link';
-import { LearningShell } from './LearningShell';
-import { units } from '../data/units';
-import * as S from './HomeScreen.styles';
+import { units } from '~/features/units';
+import * as S from './styled';
 
-export function HomeScreen() {
+export function IntroductionScreen() {
   return (
-    <LearningShell>
+    <>
       <S.Hero>
         <S.HeroCopy>
           <S.Eyebrow>MỖI NGÀY MỘT CHÚT</S.Eyebrow>
@@ -47,6 +46,6 @@ export function HomeScreen() {
         <S.ClosingIcon aria-hidden="true">✦</S.ClosingIcon>
         <div><h2>Giữ mọi thứ thật đơn giản.</h2><p>Xem câu trong ngữ cảnh, khám phá nghĩa và luyện nhớ từng từ. Bạn chỉ cần quay lại và học thêm một chút mỗi ngày.</p></div>
       </S.ClosingNote>
-    </LearningShell>
+    </>
   );
 }
