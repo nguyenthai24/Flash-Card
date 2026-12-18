@@ -51,6 +51,7 @@ import {
   // RESET_TTL_SEC,
 } from './constants/auth.constans';
 import { Request } from 'express';
+import { LoginDto } from './dto/request/login.dto';
 
 const VERIFICATION_CODE_TTL_MS = 10 * 60 * 1000;
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
@@ -237,112 +238,85 @@ export class AuthService {
     await this.authRepository.findByConditionAndUpdate(
       { email },
       { email_verified_at: new Date() },
-    ); // set email_verified_at = now
+    );
   }
 
-  // async resendVerification(emailInput: string): Promise<any> {
-  //   const email = emailInput.trim();
-  //   const response = {
-  //     data: null,
-  //     message: 'Nếu tài khoản cần xác minh, mã OTP sẽ được gửi đến email.',
-  //   };
-  //   const user = await this.authRepository.findByEmail(email);
-  //   if (!user || user.email_verified_at) return response;
+  async resendOtp(email: string): Promise<{ message: string }> {
+    const user = await this.authRepository.findByEmail(email);
 
-  //   const cooldownKey = `flashcard:auth:verification-resend:${email}`;
+    // Chỉ gửi khi tài khoản tồn tại và chưa xác minh
+    if (user && !user.email_verified_at) {
+      await this.issueOtp(email);
+    }
 
-  //   const acquired = await this.redis.setIfNotExists(
-  //     cooldownKey,
-  //     1,
-  //     RESEND_COOLDOWN_SECONDS,
-  //   );
+    // Luôn trả cùng một thông báo, dù email có tồn tại hay không
+    return { message: 'Nếu email hợp lệ, mã OTP mới đã được gửi.' };
+  }
 
-  //   if (!acquired) {
-  //     throw new BadRequestException({
-  //       message: 'Vui lòng chờ trước khi yêu cầu gửi lại mã OTP.',
-  //     });
-  //   }
+  async login(dto: LoginDto): Promise<any> {
+    const { email, password, rememberMe } = dto;
 
-  //   const otp = generateOTP();
-  //   const verificationKey = REDIS_KEY.VERIFICATION(email);
-  //   await this.redis.set(verificationKey, otp, TEN_MINUTE);
+    const user = await this.authRepository.findByEmail(email);
 
-  //   await this.mailService.sendUserConfirmation(user, otp);
+    console.log('user', user);
+    return true;
 
-  //   return {
-  //     data: null,
-  //     message: 'Mã OTP đã được gửi lại thành công',
-  //   };
-  // }
+    // let passwordMatches = false;
 
-  // async login(
-  //   emailInput: string,
-  //   password: string,
-  //   rememberMe: boolean,
-  //   deviceInfo: DeviceInfo = {},
-  // ): Promise<any> {
-  //   const email = emailInput;
+    // if (user?.password) {
+    //   passwordMatches = await argon2.verify(user.password, password);
+    // }
 
-  //   // console.log(email, password, rememberMe);
+    // console.log(`passwordMatches: ${passwordMatches}`);
 
-  //   const user = await this.authRepository.findByEmail(email);
+    // if (!user || !passwordMatches) {
+    //   if (user) {
+    //     if (user.must_reset_password)
+    //       throw new BadRequestException({
+    //         message: 'Yêu cầu đặt lại mật khẩu.',
+    //         errorCode: ErrorCode.MUST_RESET_PASSWORD,
+    //       });
 
-  //   let passwordMatches = false;
+    //     const attempts = user.failed_login_attempts + 1;
 
-  //   if (user?.password) {
-  //     passwordMatches = await argon2.verify(user.password, password);
-  //   }
+    //     console.log(`Failed login attempt ${attempts} for user ${user.id}`);
+    //     await this.authRepository.update(user.id, {
+    //       failed_login_attempts: attempts,
+    //     });
+    //   }
 
-  //   console.log(`passwordMatches: ${passwordMatches}`);
+    //   throw new BadRequestException({
+    //     message: 'Email hoặc mật khẩu chưa chính xác.',
+    //     data: {
+    //       attempts: user?.failed_login_attempts || 0,
+    //     },
+    //   });
+    // }
 
-  //   if (!user || !passwordMatches) {
-  //     if (user) {
-  //       if (user.must_reset_password)
-  //         throw new BadRequestException({
-  //           message: 'Yêu cầu đặt lại mật khẩu.',
-  //           errorCode: ErrorCode.MUST_RESET_PASSWORD,
-  //         });
+    // if (!user.email_verified_at) {
+    //   throw new ForbiddenException({
+    //     code: ErrorCode.EMAIL_NOT_VERIFIED,
+    //     message: 'Vui lòng xác minh email trước khi đăng nhập.',
+    //   });
+    // }
 
-  //       const attempts = user.failed_login_attempts + 1;
+    // const sid = randomUUID();
 
-  //       console.log(`Failed login attempt ${attempts} for user ${user.id}`);
-  //       await this.authRepository.update(user.id, {
-  //         failed_login_attempts: attempts,
-  //       });
-  //     }
+    // const { accessToken, refreshToken } = await this.tokenService.sign({
+    //   sub: user.id,
+    //   sid,
+    // });
+    // const tokenHash = sha256(refreshToken);
 
-  //     throw new BadRequestException({
-  //       message: 'Email hoặc mật khẩu chưa chính xác.',
-  //       data: {
-  //         attempts: user?.failed_login_attempts || 0,
-  //       },
-  //     });
-  //   }
+    // await this.sessionService.create(user.id, sid, tokenHash, {
+    //   ...deviceInfo,
+    //   rememberMe,
+    // });
 
-  //   if (!user.email_verified_at) {
-  //     throw new ForbiddenException({
-  //       code: ErrorCode.EMAIL_NOT_VERIFIED,
-  //       message: 'Vui lòng xác minh email trước khi đăng nhập.',
-  //     });
-  //   }
-
-  //   const sid = randomUUID();
-
-  //   const { accessToken, refreshToken } = await this.tokenService.sign({
-  //     sub: user.id,
-  //     sid,
-  //   });
-  //   const tokenHash = sha256(refreshToken);
-
-  //   await this.sessionService.create(user.id, sid, tokenHash, {
-  //     ...deviceInfo,
-  //     rememberMe,
-  //   });
-
-  //   return {
-  //     data: { accessToken, refreshToken },
-  //   };
-  // }
+    // return {
+    //   data: { accessToken, refreshToken },
+    // };
+  }
 
   // async refresh(p: JwtPayload, oldToken: string) {
   //   const tokens = await this.tokenService.sign({ sub: p.sub, sid: p.sid });

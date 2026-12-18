@@ -70,3 +70,30 @@ export class ChangePasswordDto {
   @IsPassword()
   newPassword: string;
 }
+
+export class VerifyEmailDto {
+  @ApiProperty({
+    example: 'example@gmail.com',
+    description: 'User email address',
+  })
+  @IsEmail()
+  @NormalizeEmail()
+  email: string;
+  @ApiProperty({
+    example: '123456',
+    description: 'Verification code',
+  })
+  @IsString()
+  @Length(6, 6)
+  code: string;
+}
+
+export class ResendVerificationDto {
+  @ApiProperty({
+    example: 'example@gmail.com',
+    description: 'User email address',
+  })
+  @IsEmail()
+  @NormalizeEmail()
+  email: string;
+}

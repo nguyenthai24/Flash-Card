@@ -8,7 +8,6 @@ import { TokenService } from './services/token.service';
 
 import { AUTH_REPOSITORY } from '@/common/constants/repository.constant';
 import { User, UserSchema } from '@/schemas/user.schema';
-import { DeviceSession, DeviceSessionSchema } from '@/schemas/device-session.schema';
 import { AuthController } from './auth.controller';
 // import { AuthEmailService } from './auth-email.service';
 import { AuthService } from './auth.service';
@@ -17,6 +16,10 @@ import { MailModule } from '../mail/mail.module';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtRefreshGuard } from '@/common/guards/jw-refresh.guard';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import {
+  DeviceSession,
+  DeviceSessionSchema,
+} from '@/schemas/device-session.schema';
 
 @Module({
   imports: [

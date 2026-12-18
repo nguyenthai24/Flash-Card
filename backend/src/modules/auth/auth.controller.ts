@@ -20,12 +20,12 @@ import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 
 import { CurrentUser } from '@/common/decorators/current-user.decorator';
+
 import {
-  ResetPasswordDto,
-  VerifyEmailDto,
+  LoginDto,
   ResendVerificationDto,
-} from './dto/request/token.dto';
-import { LoginDto } from './dto/request/login.dto';
+  VerifyEmailDto,
+} from './dto/request/login.dto';
 import { RegisterDto } from './dto/request/register.dto';
 import { AuthService } from './auth.service';
 import {
@@ -59,35 +59,52 @@ export class AuthController {
     return this.authService.register(dto);
   }
 
-  // @Public()
-  // @Post('auth/login')
-  // @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  // @ApiOperation({ summary: 'Đăng nhập và thiết lập cookie phiên httpOnly' })
-  // async login(
-  //   @Body() dto: LoginDto,
-  //   @Req() request: Request,
-  //   @Res({ passthrough: true }) response: Response,
-  // ) {
-  //   const result = await this.authService.login(
-  //     dto.email,
-  //     dto.password,
-  //     dto.rememberMe ?? false,
-  //     {
-  //       ipAddress: request.ip,
-  //       userAgent:
-  //         typeof request.headers['user-agent'] === 'string'
-  //           ? request.headers['user-agent']
-  //           : undefined,
-  //     },
-  //   );
+  @Public()
+  @Post('auth/verify-email')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Xác minh email bằng mã OTP' })
+  async verifyEmail(@Body() dto: VerifyEmailDto) {
+    return this.authService.verifyOtp(dto.email, dto.code);
+  }
 
-  //   this.setSessionCookies(response, {
-  //     accessToken: result.data.accessToken,
-  //     refreshToken: result.data.refreshToken,
-  //   });
+  @Public()
+  @Post('auth/resend-verification')
+  @Throttle({ default: { limit: 1, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Gửi lại mã OTP xác minh email' })
+  async resendVerification(@Body() dto: ResendVerificationDto) {
+    return this.authService.resendOtp(dto.email);
+  }
 
-  //   return { data: result.data, message: 'Đăng nhập thành công.' };
-  // }
+  @Public()
+  @Post('auth/login')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Đăng nhập và thiết lập cookie phiên httpOnly' })
+  async login(
+    @Body() dto: LoginDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.authService.login(dto);
+    // const result = await this.authService.login(
+    //   dto.email,
+    //   dto.password,
+    //   dto.rememberMe ?? false,
+    //   {
+    //     ipAddress: request.ip,
+    //     userAgent:
+    //       typeof request.headers['user-agent'] === 'string'
+    //         ? request.headers['user-agent']
+    //         : undefined,
+    //   },
+    // );
+
+    // this.setSessionCookies(response, {
+    //   accessToken: result.data.accessToken,
+    //   refreshToken: result.data.refreshToken,
+    // });
+
+    return { data: null, message: 'Đăng nhập thành công.' };
+  }
 
   // @Public()
   // @UseGuards(JwtRefreshGuard)

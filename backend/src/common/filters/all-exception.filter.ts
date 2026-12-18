@@ -1,179 +1,3 @@
-// import {
-//   ArgumentsHost,
-//   BadRequestException,
-//   Catch,
-//   ExceptionFilter,
-//   HttpException,
-//   HttpStatus,
-//   Logger,
-// } from '@nestjs/common';
-
-// import { Request, Response } from 'express';
-
-// import { AppException } from '@/common/exceptions/app.exception';
-// import { ErrorCode } from '@/common/constants/error-code.constant';
-
-// interface ErrorResponse {
-//   success: false;
-//   error_code: number;
-//   error_message: string;
-//   data?: any;
-// }
-
-// @Catch()
-// export class AllExceptionFilter implements ExceptionFilter {
-//   private readonly logger = new Logger(AllExceptionFilter.name);
-
-//   catch(exception: unknown, host: ArgumentsHost): void {
-//     const ctx = host.switchToHttp();
-
-//     const response = ctx.getResponse<Response>();
-//     const request = ctx.getRequest<Request>();
-
-//     const statusCode = this.getHttpStatus(exception);
-//     const errorResponse = this.buildErrorResponse(exception);
-
-//     console.log(statusCode);
-
-//     // if (statusCode >= HttpStatus.INTERNAL_SERVER_ERROR) {
-//     //   this.logger.error(
-//     //     `${request.method} ${request.url}`,
-//     //     exception instanceof Error ? exception.stack : String(exception),
-//     //   );
-//     // }
-
-//     this.logger.error(
-//       `${request.method} ${request.url}`,
-//       exception instanceof Error ? exception.stack : String(exception),
-//     );
-
-//     response.status(statusCode).json({
-//       ...errorResponse,
-//     });
-//   }
-
-//   private getHttpStatus(exception: unknown): number {
-//     if (exception instanceof HttpException) {
-//       return exception.getStatus();
-//     }
-
-//     return HttpStatus.INTERNAL_SERVER_ERROR;
-//   }
-
-//   private buildErrorResponse(exception: unknown): ErrorResponse {
-//     // 1. Custom business exception
-//     if (exception instanceof AppException) {
-//       return {
-//         success: false,
-//         error_code: exception.errorCode,
-//         error_message: exception.message,
-//       };
-//     }
-
-//     // 2. Validation exception from ValidationPipe
-//     // if (exception instanceof BadRequestException) {
-//     //   const exceptionResponse = exception.getResponse();
-//     //   console.log(exceptionResponse);
-//     //   if (
-//     //     typeof exceptionResponse === 'object' &&
-//     //     exceptionResponse !== null &&
-//     //     'message' in exceptionResponse &&
-//     //     Array.isArray(exceptionResponse.message)
-//     //   ) {
-//     //     return {
-//     //       success: false,
-//     //       error_code: ErrorCode.VALIDATION_ERROR,
-//     //       error_message: 'Request validation failed',
-//     //     };
-//     //   }
-//     // }
-
-//     if (exception instanceof BadRequestException) {
-//       const body = exception.getResponse();
-//       console.log(body);
-//       if (typeof body === 'object' && body !== null) {
-//         const validationErrors =
-//           'errors' in body && typeof body.errors === 'object'
-//             ? body.errors
-//             : null;
-
-//         if (validationErrors) {
-//           return {
-//             success: false,
-//             error_code: ErrorCode.VALIDATION_ERROR,
-//             error_message: 'Validation failed',
-//             data: validationErrors,
-//           };
-//         }
-//       }
-//     }
-
-//     // 3. Other NestJS HTTP exceptions
-//     if (exception instanceof HttpException) {
-//       return {
-//         success: false,
-//         error_code: this.getErrorCode(exception.getStatus()),
-//         error_message: this.getHttpErrorMessage(exception),
-//       };
-//     }
-
-//     // 4. Unknown / unexpected exceptions
-//     return {
-//       success: false,
-//       error_code: ErrorCode.INTERNAL_SERVER_ERROR,
-//       error_message: 'Internal server error',
-//     };
-//   }
-
-//   private getErrorCode(statusCode: number): ErrorCode {
-//     switch (statusCode) {
-//       case HttpStatus.BAD_REQUEST:
-//         return ErrorCode.BAD_REQUEST;
-
-//       case HttpStatus.UNAUTHORIZED:
-//         return ErrorCode.UNAUTHORIZED;
-
-//       case HttpStatus.FORBIDDEN:
-//         return ErrorCode.FORBIDDEN;
-
-//       case HttpStatus.NOT_FOUND:
-//         return ErrorCode.NOT_FOUND;
-
-//       case HttpStatus.CONFLICT:
-//         return ErrorCode.CONFLICT;
-
-//       default:
-//         return ErrorCode.INTERNAL_SERVER_ERROR;
-//     }
-//   }
-
-//   private getHttpErrorMessage(exception: HttpException): string {
-//     const exceptionResponse = exception.getResponse();
-
-//     if (typeof exceptionResponse === 'string') {
-//       return exceptionResponse;
-//     }
-
-//     if (
-//       typeof exceptionResponse === 'object' &&
-//       exceptionResponse !== null &&
-//       'message' in exceptionResponse
-//     ) {
-//       const message = exceptionResponse.message;
-
-//       if (typeof message === 'string') {
-//         return message;
-//       }
-
-//       if (Array.isArray(message)) {
-//         return 'Request validation failed';
-//       }
-//     }
-
-//     return 'HTTP request failed';
-//   }
-// }
-
 import {
   ArgumentsHost,
   BadRequestException,
@@ -188,6 +12,7 @@ import type { Request, Response } from 'express';
 
 import { AppException } from '@/common/exceptions/app.exception';
 import { ErrorCode } from '@/common/constants/error-code.constant';
+import { ThrottlerException } from '@nestjs/throttler/dist/throttler.exception';
 
 // Cấu trúc response chuẩn khi API xảy ra lỗi
 interface ErrorResponse {
@@ -277,6 +102,16 @@ export class AllExceptionFilter implements ExceptionFilter {
       }
     }
 
+    // xử lý lỗi quá nhiều yêu cầu (throttling)
+    if (exception instanceof ThrottlerException) {
+      return {
+        success: false,
+        error_code: ErrorCode.TOO_MANY_REQUESTS,
+        error_message: 'Bạn thao tác quá nhanh, vui lòng thử lại sau.',
+        data: null,
+      };
+    }
+
     // 3. Xử lý các HTTP exception khác như 400, 401, 403, 404, 409...
     if (exception instanceof HttpException) {
       const message = this.getHttpErrorMessage(exception);
@@ -333,6 +168,8 @@ export class AllExceptionFilter implements ExceptionFilter {
 
       case HttpStatus.CONFLICT:
         return ErrorCode.CONFLICT;
+      case HttpStatus.TOO_MANY_REQUESTS:
+        return ErrorCode.TOO_MANY_REQUESTS;
 
       default:
         return ErrorCode.INTERNAL_SERVER_ERROR;

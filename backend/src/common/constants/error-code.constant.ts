@@ -9,6 +9,7 @@ export enum ErrorCode {
   FORBIDDEN = 100004,
   NOT_FOUND = 100005,
   CONFLICT = 100006,
+  TOO_MANY_REQUESTS = 100007,
 
   // ==========================================
   // AUTH: 200000 - 299999
