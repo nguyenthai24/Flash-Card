@@ -15,46 +15,53 @@ import {
 export class AuthRepository implements IAuthRepository {
   constructor(
     @InjectModel(User.name)
-    private readonly userModel: Model<UserDocument>,
+    private readonly userModel: Model<User>,
   ) {}
+
+  private toRecord(user: UserDocument, withPassword = false): AuthUserRecord {
+    return {
+      id: user._id.toString(),
+      email: user.email,
+      username: user.username,
+      first_name: user.first_name,
+      last_name: user.last_name,
+      ...(withPassword ? { password: user.password } : {}),
+      avatar: user.avatar,
+      role: user.role,
+      email_verified_at: user.email_verified_at ?? null,
+      failed_login_attempts: user.failed_login_attempts ?? 0,
+      must_reset_password: user.must_reset_password ?? false,
+    };
+  }
 
   async findById(id: string): Promise<AuthUserRecord | null> {
     const user = await this.userModel
       .findById(id)
-      .select(
-        '+password +verification_token_hash +verification_token_expires_at +password_reset_token_hash +password_reset_token_expires_at +refresh_sessions +locked_until',
-      )
+      .select('+must_reset_password')
       .exec();
     return user ? this.toRecord(user) : null;
   }
 
-  async findByEmail(email: string): Promise<AuthUserRecord | null> {
-    const user = await this.userModel
-      .findOne({ email: email.toLowerCase().trim() })
-      .select(
-        '+password +verification_token_hash +verification_token_expires_at +password_reset_token_hash +password_reset_token_expires_at +refresh_sessions +locked_until',
-      )
-      .exec();
-    return user ? this.toRecord(user) : null;
-  }
-
-  async findByUser(
-    phoneNumber?: string,
-    email?: string,
+  async findByEmail(
+    email: string,
+    opts: { withPassword?: boolean } = {},
   ): Promise<AuthUserRecord | null> {
     const user = await this.userModel
-      .findOne({
-        $or: [{ phone_number: phoneNumber }, { email: email }],
-      })
+      .findOne({ email: email.trim().toLowerCase() })
       .select(
-        '+password +verification_token_hash +verification_token_expires_at +password_reset_token_hash +password_reset_token_expires_at +refresh_sessions +locked_until',
+        opts.withPassword
+          ? '+must_reset_password +password'
+          : '+must_reset_password',
       )
       .exec();
-    return user ? this.toRecord(user) : null;
+    return user ? this.toRecord(user, opts.withPassword) : null;
   }
 
   async findByUsername(username: string): Promise<AuthUserRecord | null> {
-    const user = await this.userModel.findOne({ username }).exec();
+    const user = await this.userModel
+      .findOne({ username })
+      .select('+must_reset_password')
+      .exec();
     return user ? this.toRecord(user) : null;
   }
 
@@ -64,7 +71,7 @@ export class AuthRepository implements IAuthRepository {
   ): Promise<AuthUserRecord | null> {
     const user = await this.userModel
       .findOne({ oauth_accounts: { $elemMatch: { provider, providerId } } })
-      .select('+refresh_sessions')
+      .select('+must_reset_password')
       .exec();
     return user ? this.toRecord(user) : null;
   }
@@ -79,105 +86,71 @@ export class AuthRepository implements IAuthRepository {
     data: AuthUserUpdate,
   ): Promise<AuthUserRecord | null> {
     const user = await this.userModel
-      .findById(id)
-      .select(
-        '+password +verification_token_hash +verification_token_expires_at +password_reset_token_hash +password_reset_token_expires_at +refresh_sessions +locked_until',
-      )
-      .exec();
-    if (!user) return null;
-
-    user.set(data);
-    await user.save();
-    return this.toRecord(user);
-  }
-
-  async findByConditionAndUpdate(
-    condition: Record<string, any>,
-    update: Record<string, any>,
-  ): Promise<AuthUserRecord | null> {
-    const user = await this.userModel
-      .findOneAndUpdate(condition, update, { new: true, runValidators: true })
+      .findByIdAndUpdate(id, { $set: data }, { new: true, runValidators: true })
+      .select('+must_reset_password')
       .exec();
     return user ? this.toRecord(user) : null;
   }
 
-  async consumeVerificationToken(
-    email: string,
-    hash: string,
-    verifiedAt: Date,
-  ): Promise<boolean> {
-    const user = await this.userModel
-      .findOneAndUpdate(
-        {
-          email,
-          verification_token_hash: hash,
-          verification_token_expires_at: { $gt: verifiedAt },
-          email_verified_at: null,
-        },
-        {
-          $set: { email_verified_at: verifiedAt },
-          $unset: {
-            verification_token_hash: 1,
-            verification_token_expires_at: 1,
-          },
-        },
-        { new: true, runValidators: true },
-      )
-      .exec();
-    return user !== null;
+  async updatePasswordById(id: string, passwordHash: string): Promise<boolean> {
+    const result = await this.userModel.updateOne(
+      { _id: id },
+      { $set: { password: passwordHash } },
+    );
+    return result.matchedCount === 1;
   }
 
-  async consumePasswordResetToken(
-    hash: string,
-    password: string,
-    consumedAt: Date,
-  ): Promise<boolean> {
-    const user = await this.userModel
-      .findOneAndUpdate(
-        {
-          password_reset_token_hash: hash,
-          password_reset_token_expires_at: { $gt: consumedAt },
-        },
-        {
-          $set: {
-            password,
-            refresh_sessions: [],
-            failed_login_attempts: 0,
-            locked_until: null,
-          },
-          $unset: {
-            password_reset_token_hash: 1,
-            password_reset_token_expires_at: 1,
-          },
-          $inc: { token_version: 1 },
-        },
-        { new: true, runValidators: true },
-      )
-      .exec();
-    return user !== null;
+  async markEmailVerified(email: string): Promise<boolean> {
+    const r = await this.userModel.updateOne(
+      { email: email.trim().toLowerCase(), email_verified_at: null },
+      { $set: { email_verified_at: new Date() } },
+    );
+    return r.modifiedCount === 1;
   }
 
-  private toRecord(user: UserDocument): AuthUserRecord {
-    return {
-      id: user._id.toString(),
-      email: user.email,
-      username: user.username,
-      first_name: user.first_name,
-      last_name: user.last_name,
-      // phone_number: user.phone_number,
-      password: user.password,
-      avatar: user.avatar,
-      role: user.role,
-      email_verified_at: user.email_verified_at,
-      // verification_token_hash: user.verification_token_hash,
-      // verification_token_expires_at: user.verification_token_expires_at,
-      // password_reset_token_hash: user.password_reset_token_hash,
-      // password_reset_token_expires_at: user.password_reset_token_expires_at,
-      // refresh_sessions: user.refresh_sessions ?? [],
-      failed_login_attempts: user.failed_login_attempts ?? 0,
-      must_reset_password: user.must_reset_password ?? false,
-      // token_version: user.token_version ?? 0,
-      // oauth_accounts: user.oauth_accounts ?? [],
-    };
+  async registerFailedLogin(
+    id: string,
+    max: number,
+  ): Promise<{ locked: boolean; remaining: number }> {
+    const u = await this.userModel
+      .findByIdAndUpdate(
+        id,
+        { $inc: { failed_login_attempts: 1 } },
+        { new: true },
+      )
+      .select('failed_login_attempts')
+      .exec();
+
+    const attempts = u?.failed_login_attempts ?? 0;
+
+    if (attempts >= max) {
+      await this.userModel.updateOne(
+        { _id: id },
+        { $set: { must_reset_password: true } },
+      );
+      return { locked: true, remaining: 0 };
+    }
+    return { locked: false, remaining: max - attempts };
+  }
+
+  resetFailedLogins(id: string) {
+    return this.userModel.updateOne(
+      { _id: id },
+      { $set: { failed_login_attempts: 0 } },
+    );
+  }
+
+  // Đặt lại mật khẩu xong thì gỡ cờ và xoá bộ đếm luôn
+  setPasswordAfterReset(id: string, passwordHash: string) {
+    return this.userModel.updateOne(
+      { _id: id },
+      {
+        $set: {
+          password: passwordHash,
+          must_reset_password: false,
+          failed_login_attempts: 0,
+        },
+      },
+    );
   }
 }

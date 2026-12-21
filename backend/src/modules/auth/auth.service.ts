@@ -48,6 +48,7 @@ import {
   JwtPayload,
   REFRESH_TTL_REMEMBER_SEC,
   REFRESH_TTL_SESSION_SEC,
+  RefreshPayload,
   // RESET_TTL_SEC,
 } from './constants/auth.constans';
 import { Request } from 'express';
@@ -81,6 +82,7 @@ export class AuthService {
   private readonly logger = new Logger(AuthService.name);
   private dummyHash: string;
   private clientUrl: string;
+  private static readonly MAX_FAILED = 5;
 
   constructor(
     @Inject(AUTH_REPOSITORY)
@@ -233,12 +235,11 @@ export class AuthService {
     const ok = timingSafeEqual(Buffer.from(stored), Buffer.from(sha256(otp)));
     if (!ok) throw invalid;
 
+    const verified = await this.authRepository.markEmailVerified(email);
+    if (!verified) throw invalid;
+
     await this.redis.delete(key);
     await this.redis.delete(attemptsKey);
-    await this.authRepository.findByConditionAndUpdate(
-      { email },
-      { email_verified_at: new Date() },
-    );
   }
 
   async resendOtp(email: string): Promise<{ message: string }> {
@@ -253,81 +254,99 @@ export class AuthService {
     return { message: 'Nếu email hợp lệ, mã OTP mới đã được gửi.' };
   }
 
-  async login(dto: LoginDto): Promise<any> {
+  async login(dto: LoginDto, req: Request): Promise<any> {
     const { email, password, rememberMe } = dto;
 
-    const user = await this.authRepository.findByEmail(email);
+    const user = await this.authRepository.findByEmail(email, {
+      withPassword: true,
+    });
 
-    console.log('user', user);
-    return true;
+    const ok = await argon2.verify(user?.password ?? this.dummyHash, password);
 
-    // let passwordMatches = false;
+    if (user?.must_reset_password)
+      throw new ForbiddenException({
+        message: 'Người dùng cần đặt lại mật khẩu.',
+        code: ErrorCode.MUST_RESET_PASSWORD,
+      });
 
-    // if (user?.password) {
-    //   passwordMatches = await argon2.verify(user.password, password);
-    // }
+    if (!user?.email_verified_at)
+      throw new ForbiddenException({
+        message: 'Email chưa được xác minh.',
+        code: ErrorCode.EMAIL_NOT_VERIFIED,
+      });
 
-    // console.log(`passwordMatches: ${passwordMatches}`);
+    if (!user || !user.password || !ok) {
+      if (user) {
+        const { locked, remaining } =
+          await this.authRepository.registerFailedLogin(
+            user.id,
+            AuthService.MAX_FAILED,
+          );
+        if (locked)
+          throw new ForbiddenException({
+            message: 'Người dùng cần đặt lại mật khẩu.',
+            code: ErrorCode.MUST_RESET_PASSWORD,
+          });
+        throw new ForbiddenException({
+          message:
+            'Bạn còn ' +
+            remaining +
+            ' lần thử trước khi bị buộc đặt lại mật khẩu.',
+          code: ErrorCode.MUST_RESET_PASSWORD,
+          remaining_attempts: remaining,
+        });
+      }
 
-    // if (!user || !passwordMatches) {
-    //   if (user) {
-    //     if (user.must_reset_password)
-    //       throw new BadRequestException({
-    //         message: 'Yêu cầu đặt lại mật khẩu.',
-    //         errorCode: ErrorCode.MUST_RESET_PASSWORD,
-    //       });
+      throw new ForbiddenException({
+        message: 'Email hoặc mật khẩu không đúng.',
+        code: ErrorCode.INVALID_CREDENTIALS,
+      });
+    }
 
-    //     const attempts = user.failed_login_attempts + 1;
-
-    //     console.log(`Failed login attempt ${attempts} for user ${user.id}`);
-    //     await this.authRepository.update(user.id, {
-    //       failed_login_attempts: attempts,
-    //     });
-    //   }
-
-    //   throw new BadRequestException({
-    //     message: 'Email hoặc mật khẩu chưa chính xác.',
-    //     data: {
-    //       attempts: user?.failed_login_attempts || 0,
-    //     },
-    //   });
-    // }
-
-    // if (!user.email_verified_at) {
-    //   throw new ForbiddenException({
-    //     code: ErrorCode.EMAIL_NOT_VERIFIED,
-    //     message: 'Vui lòng xác minh email trước khi đăng nhập.',
-    //   });
-    // }
-
-    // const sid = randomUUID();
-
-    // const { accessToken, refreshToken } = await this.tokenService.sign({
-    //   sub: user.id,
-    //   sid,
-    // });
-    // const tokenHash = sha256(refreshToken);
-
-    // await this.sessionService.create(user.id, sid, tokenHash, {
-    //   ...deviceInfo,
-    //   rememberMe,
-    // });
-
-    // return {
-    //   data: { accessToken, refreshToken },
-    // };
+    const session = await this.startSession(user.id, req, rememberMe ?? false);
+    return { user: { id: user.id, email: user.email }, session };
   }
 
-  // async refresh(p: JwtPayload, oldToken: string) {
-  //   const tokens = await this.tokenService.sign({ sub: p.sub, sid: p.sid });
-  //   const r = await this.sessionService.rotate(
-  //     p.sub,
-  //     p.sid,
-  //     sha256(oldToken),
-  //     sha256(tokens.refreshToken),
-  //   );
-  //   if (r !== 'ok') throw new UnauthorizedException(); // 'reuse' đã bị xoá phiên trong Lua
-  //   return tokens;
+  async refresh(p: RefreshPayload, oldToken: string): Promise<AuthSession> {
+    const { sub: userId, sid: sessionId, rm: rememberMe } = p;
+    const expiresAt = new Date(p.exp * 1000); // giữ nguyên hạn tuyệt đối
+    const tokens = await this.tokenService.sign({
+      userId,
+      sessionId,
+      rememberMe,
+      expiresAt,
+    });
+    const r = await this.sessionService.rotate(
+      p.sid,
+      sha256(oldToken),
+      sha256(tokens.refreshToken),
+    );
+    if (r !== 'ok')
+      throw new ForbiddenException({
+        message: 'Refresh Token không hợp lệ',
+        code: ErrorCode.REFRESH_TOKEN_REUSED,
+      });
+    return { tokens, rememberMe: p.rm, expiresAt };
+  }
+
+  async getProfile(
+    userId: string,
+  ): Promise<{ data: ReturnType<AuthService['toPublicUser']> }> {
+    const user = await this.authRepository.findById(userId);
+    if (!user) throw new UnauthorizedException();
+    return { data: this.toPublicUser(user) };
+  }
+
+  // async getUserInfo(userId: string) {
+  //   const user = await this.authRepository.findById(userId);
+
+  //   if (!user)
+  //     throw new NotFoundException({
+  //       message: 'Người dùng không tồn tại.',
+  //       code: ErrorCode.USER_NOT_FOUND,
+  //     });
+  //   const { password, ...rest } = user;
+  //   return { ...rest, hasPassword: !!password }; // FE cần biết để ẩn ô mật khẩu cũ; không bao giờ trả hash ra ngoài
   // }
 
   // async logout(
@@ -393,14 +412,6 @@ export class AuthService {
     await this.sessionService.revokeAll(userId);
 
     return { data: null, message: 'Mật khẩu đã được cập nhật.' };
-  }
-
-  async getProfile(
-    userId: string,
-  ): Promise<{ data: ReturnType<AuthService['toPublicUser']> }> {
-    const user = await this.authRepository.findById(userId);
-    if (!user) throw new UnauthorizedException();
-    return { data: this.toPublicUser(user) };
   }
 
   async validateAccessClaims(
@@ -783,13 +794,13 @@ export class AuthService {
     });
   }
 
-  private authError(
-    code: string,
-    message: string,
-    status: HttpStatus,
-  ): HttpException {
-    return new HttpException({ code, message }, status);
-  }
+  // private authError(
+  //   code: string,
+  //   message: string,
+  //   status: HttpStatus,
+  // ): HttpException {
+  //   return new HttpException({ code, message }, status);
+  // }
 
   private toPublicUser(user: AuthUserRecord) {
     return {
