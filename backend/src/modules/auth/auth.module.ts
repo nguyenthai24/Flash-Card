@@ -37,13 +37,8 @@ import {
     TokenService,
     SessionService,
     JwtRefreshGuard,
-    // AuthEmailService,
     JwtAuthGuard,
     AuthRepository,
-    // {
-    //   provide: APP_GUARD,
-    //   useClass: JwtAuthGuard,
-    // },
 
     { provide: AUTH_REPOSITORY, useExisting: AuthRepository },
   ],

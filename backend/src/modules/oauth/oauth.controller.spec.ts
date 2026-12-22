@@ -8,7 +8,7 @@ describe('OauthController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [OauthController],
-      providers: [OauthService],
+      providers: [{ provide: OauthService, useValue: {} }],
     }).compile();
 
     controller = module.get<OauthController>(OauthController);

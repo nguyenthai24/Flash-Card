@@ -61,7 +61,7 @@ export class ChangePasswordDto {
   })
   @IsOptional()
   @IsPassword()
-  currentPassword?: string; // user chỉ dùng Google chưa có mật khẩu cũ
+  currentPassword: string; // user chỉ dùng Google chưa có mật khẩu cũ
 
   @ApiProperty({
     example: 'P@ssw0rd123',

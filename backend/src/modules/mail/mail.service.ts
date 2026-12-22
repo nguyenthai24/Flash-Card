@@ -23,7 +23,7 @@ export class MailService {
     });
   }
 
-  async sendPasswordResetEmail(email: string, url: string) {
+  async sendResetPassword(email: string, url: string) {
     await this.mailerService.sendMail({
       to: email,
       from: '"Support Team" <support@example.com>', // override default from

@@ -3,6 +3,7 @@ import { Response } from 'express';
 
 // auth/auth.constants.ts
 export const ACCESS_TTL_SEC = 15 * 60; // 15 minutes
+export const RESET_TTL_SEC = 15 * 60;
 export const REFRESH_TTL_REMEMBER_SEC = 30 * 24 * 60 * 60; // 30 days
 export const REFRESH_TTL_SESSION_SEC = 24 * 60 * 60; // 1 day
 
