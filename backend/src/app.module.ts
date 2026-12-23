@@ -12,9 +12,11 @@ import { HealthModule } from './infrastructure/health/health.module';
 import { OrderModule } from './modules/orders/order.module';
 import { UserModule } from './modules/users/user.module';
 import { MailModule } from './modules/mail/mail.module';
+import { OauthModule } from './modules/oauth/oauth.module';
 import { ThrottlerModule } from '@nestjs/throttler/dist/throttler.module';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import { LearningContentModule } from './modules/learning-content/learning-content.module';
 
 @Module({
   imports: [
@@ -42,7 +44,9 @@ import { ThrottlerGuard } from '@nestjs/throttler';
     OrderModule,
     UserModule,
     AuthModule,
+    OauthModule,
     MailModule,
+    LearningContentModule,
 
     // HealthModule,
   ],

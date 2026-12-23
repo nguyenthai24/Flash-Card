@@ -7,6 +7,8 @@ import { OauthController } from './oauth.controller';
 import { OauthRepository } from './repositories/oauth.repository';
 import { OauthService } from './oauth.service';
 import { AuthModule } from '../auth/auth.module';
+import { RedisModule } from '@/infrastructure/redis/redis.module';
+import { GoogleProvider } from './services/google.service';
 
 @Module({
   imports: [
@@ -14,11 +16,13 @@ import { AuthModule } from '../auth/auth.module';
       { name: OAuthAccount.name, schema: OAuthAccountSchema },
     ]),
     AuthModule,
+    RedisModule,
   ],
   controllers: [OauthController],
   providers: [
     OauthService,
     OauthRepository,
+    GoogleProvider,
     { provide: OAUTH_REPOSITORY, useExisting: OauthRepository },
   ],
   exports: [OAUTH_REPOSITORY],

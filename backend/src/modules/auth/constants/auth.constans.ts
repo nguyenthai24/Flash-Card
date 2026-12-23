@@ -40,7 +40,7 @@ export function setAuthCookies(res: Response, s: AuthSession) {
   });
   res.cookie('refresh_token', s.tokens.refreshToken, {
     ...baseCookie,
-    path: '/auth',
+    path: '/api/auth',
     ...age,
   });
   res.cookie('logged_in', '1', {
@@ -53,6 +53,6 @@ export function setAuthCookies(res: Response, s: AuthSession) {
 
 export function clearAuthCookies(res: Response) {
   res.clearCookie('access_token', { ...baseCookie, path: '/' });
-  res.clearCookie('refresh_token', { ...baseCookie, path: '/auth' });
+  res.clearCookie('refresh_token', { ...baseCookie, path: '/api/auth' });
   res.clearCookie('logged_in', { path: '/' });
 }

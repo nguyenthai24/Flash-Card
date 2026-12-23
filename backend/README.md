@@ -57,6 +57,49 @@ $ yarn run test:e2e
 $ yarn run test:cov
 ```
 
+## Dữ liệu học từ mẫu
+
+File `src/seeds/seed-learning.ts` chứa dữ liệu mẫu và script để tạo
+2 collection, 4 bộ từ công khai, 1 bộ cá nhân, 23 thẻ,
+tiến độ, hoạt động 5 ngày và cài đặt học mẫu cho một user đã tồn tại.
+Nội dung do dự án tự tạo, không lấy dữ liệu từ website tham khảo.
+
+Chỉ chạy với **database phát triển hoặc database thử nghiệm**. Lấy `_id` của
+user từ collection `users`, kiểm tra `MONGODB_URI` trỏ đúng database, rồi chạy:
+
+```bash
+# Khi MONGODB_URI đã được thiết lập trong môi trường:
+npm run seed:learning -- <user-object-id>
+
+# Hoặc dùng file môi trường phát triển với Node.js hỗ trợ --env-file:
+node --env-file=.env.development -r ts-node/register -r tsconfig-paths/register src/seeds/seed-learning.ts <user-object-id>
+```
+
+Script chỉ thêm bản ghi còn thiếu, không thay thế tiến độ, hoạt động hoặc
+cài đặt đã có. Không chạy đồng thời nhiều bản seed cho cùng một user; nếu chạy
+lại vào ngày khác, các ngày hoạt động mẫu mới có thể được thêm. Nếu cài đặt
+đã tồn tại, ngày hoạt động được tính theo múi giờ trong cài đặt đó. Các ngày,
+thời gian và tiến độ là **dữ liệu giả**, không phản ánh hoạt động thực.
+Script không tự tạo index; cần quản lý index MongoDB trước khi triển khai API.
+
+## API nội dung học qua gõ câu
+
+Các endpoint dưới đây yêu cầu cookie `access_token` của người đã đăng nhập:
+
+```text
+GET /api/courses
+GET /api/courses/:courseId/units
+GET /api/units/:unitId/lessons
+GET /api/lessons/:lessonId/sentences
+```
+
+Kết quả nằm trong `data`, sắp theo `position` tăng dần. Chỉ nội dung đã
+`published` và có các cấp cha đã xuất bản mới hiển thị. ID sai định dạng trả
+400, cấp cha không tồn tại hoặc chưa xuất bản trả 404; danh sách rỗng trả 200
+với `data: []`. Các câu được trả đầy đủ cả tiếng Anh và bản dịch; hiện chưa có
+API chấm bài hay lưu tiến độ. Seed từ vựng ở trên không tạo dữ liệu khóa học
+gõ câu, nên cần thêm dữ liệu Course, Unit, Lesson và Sentence trước khi thử.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.

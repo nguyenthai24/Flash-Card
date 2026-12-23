@@ -21,7 +21,10 @@ describe('AuthService OAuth user creation', () => {
         { provide: AUTH_REPOSITORY, useValue: repository },
         {
           provide: ConfigService,
-          useValue: { getOrThrow: () => 'http://localhost' },
+          useValue: {
+            get: () => undefined,
+            getOrThrow: () => 'http://localhost',
+          },
         },
         { provide: JwtService, useValue: {} },
         { provide: RedisService, useValue: {} },

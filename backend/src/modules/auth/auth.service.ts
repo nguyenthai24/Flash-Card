@@ -96,7 +96,9 @@ export class AuthService {
     // private readonly emailService: AuthEmailService,
     private readonly mailService: MailService,
   ) {
-    this.clientUrl = config.getOrThrow('CLIENT_URL');
+    this.clientUrl =
+      config.get<string>('CLIENT_URL') ??
+      config.getOrThrow<string>('app.frontendUrl');
   }
 
   async onModuleInit() {

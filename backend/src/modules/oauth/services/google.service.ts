@@ -66,8 +66,7 @@ export class GoogleProvider implements OAuthProvider {
       id: u.sub,
       email: u.email?.toLowerCase(),
       emailVerified: u.email_verified === true,
-      firstName: u.given_name,
-      lastName: u.family_name,
+      name: u.name,
       avatar: u.picture,
     };
   }
