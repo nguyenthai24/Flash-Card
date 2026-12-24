@@ -1,8 +1,5 @@
-import { REDIS_CLIENT } from '@/infrastructure/redis/redis.constants';
-import { RedisService } from '@/infrastructure/redis/redis.service';
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import Redis from 'ioredis/built/Redis';
 import { Model, Types } from 'mongoose';
 import { UAParser } from 'ua-parser-js';
 

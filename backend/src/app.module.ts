@@ -17,6 +17,7 @@ import { ThrottlerModule } from '@nestjs/throttler/dist/throttler.module';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { LearningContentModule } from './modules/learning-content/learning-content.module';
+import { JwtModule } from '@nestjs/jwt';
 
 @Module({
   imports: [

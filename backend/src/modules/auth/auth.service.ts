@@ -88,7 +88,6 @@ export class AuthService {
   constructor(
     @Inject(AUTH_REPOSITORY)
     private readonly authRepository: IAuthRepository,
-    private readonly jwtService: JwtService,
     private readonly config: ConfigService,
     private readonly redis: RedisService,
     private readonly tokenService: TokenService,
