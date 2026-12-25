@@ -62,21 +62,21 @@ const LOGIN_LOCK_THRESHOLD = 5;
 const LOGIN_LOCK_MS = 15 * 60 * 1000;
 const RESEND_COOLDOWN_SECONDS = 60;
 
-type OAuthProvider = OAuthAccountRecord['provider'];
-type AccessClaims = {
-  sub: string;
-  email: string;
-  role: UserRole;
-  sid: string;
-  ver: number;
-};
-type RefreshClaims = { sub: string; sid: string; ver: number; type: 'refresh' };
-type OAuthProfile = {
-  id: string;
-  email: string;
-  name: string;
-  avatar?: string;
-};
+// type OAuthProvider = OAuthAccountRecord['provider'];
+// type AccessClaims = {
+//   sub: string;
+//   email: string;
+//   role: UserRole;
+//   sid: string;
+//   ver: number;
+// };
+// type RefreshClaims = { sub: string; sid: string; ver: number; type: 'refresh' };
+// type OAuthProfile = {
+//   id: string;
+//   email: string;
+//   name: string;
+//   avatar?: string;
+// };
 
 @Injectable()
 export class AuthService {
@@ -178,6 +178,7 @@ export class AuthService {
         message: 'Mật khẩu nhập lại chưa khớp.',
       });
     }
+
     const passwordHash = await argon2.hash(password);
     const existingUser = await this.authRepository.findByEmail(email);
     if (existingUser?.email) {
