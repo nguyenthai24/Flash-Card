@@ -6,11 +6,13 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/requests/create-user-dto';
 import { UpdateUserDto } from './dto/requests/update-user.dto';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 @ApiTags('Users')
 @Controller('users')
 export class UsersController {
@@ -18,7 +20,6 @@ export class UsersController {
 
   @Post()
   create(@Body() dto: CreateUserDto) {
-    console.log(dto);
     return this.usersService.create(dto);
   }
 
@@ -32,6 +33,7 @@ export class UsersController {
   }
 
   @Get(':id')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Get user by ID',
     description: 'Retrieve a single user by their ID.',

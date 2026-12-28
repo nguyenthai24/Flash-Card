@@ -287,6 +287,10 @@ export class AuthService {
     });
     const ok = await argon2.verify(user?.password ?? this.dummyHash, password);
 
+    console.log('Login attempt for email:', ok);
+
+    console.log('user', user);
+
     if (user?.must_reset_password) {
       throw new ForbiddenException({
         message: 'Người dùng cần đặt lại mật khẩu.',
@@ -327,6 +331,8 @@ export class AuthService {
     this.assertCanLogin(user); // email chưa xác minh (và must_reset đã chặn ở trên)
 
     const session = await this.startSession(user.id, req, rememberMe ?? false);
+
+    console.log('User logged in:', session);
     return { user: { id: user.id, email: user.email }, session };
   }
 

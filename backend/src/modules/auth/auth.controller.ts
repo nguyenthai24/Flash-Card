@@ -1,13 +1,8 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   HttpCode,
-  HttpException,
-  HttpStatus,
-  Param,
-  ParseUUIDPipe,
   Post,
   Query,
   Req,
@@ -30,20 +25,12 @@ import {
 } from './dto/request/login.dto';
 import { RegisterDto } from './dto/request/register.dto';
 import { AuthService } from './auth.service';
-import {
-  // accessCookie,
-  baseCookie,
-  clearAuthCookies,
-  setAuthCookies,
-  // refreshCookie,
-} from './constants/auth.constans';
+import { clearAuthCookies, setAuthCookies } from './constants/auth.constans';
 import { Public } from '@/common/decorators/public.decorator';
 import { JwtRefreshGuard } from '@/common/guards/jw-refresh.guard';
 import { SessionService } from './services/session.service';
 
-const ACCESS_COOKIE = 'access_token';
 const REFRESH_COOKIE = 'refresh_token';
-const OAUTH_STATE_COOKIE_PREFIX = 'oauth_state';
 type OAuthProvider = 'google' | 'facebook' | 'github';
 
 @ApiTags('Auth')
@@ -81,14 +68,14 @@ export class AuthController {
 
   @Public()
   @HttpCode(200)
-  @Post('login')
+  @Post('auth/login')
   @ApiOperation({ summary: 'Đăng nhập' })
   async login(
     @Body() dto: LoginDto,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const { user, session } = await this.authService.login(dto, req);
+    const { session } = await this.authService.login(dto, req);
     setAuthCookies(res, session);
     return { message: 'Đăng nhập thành công.' };
   }

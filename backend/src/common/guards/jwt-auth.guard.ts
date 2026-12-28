@@ -31,6 +31,9 @@ export class JwtAuthGuard implements CanActivate {
     console.log('Checking if route is public:', isPublic);
     const req = context.switchToHttp().getRequest<Request>();
     const token = req?.cookies?.access_token;
+    const refreshToken = req?.cookies?.refresh_token;
+    console.log('Access token:', token);
+    console.log('Refresh token:', refreshToken);
     if (!token) throw new UnauthorizedException();
     let payload: JwtPayload;
     try {

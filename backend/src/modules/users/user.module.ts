@@ -6,6 +6,7 @@ import { USER_REPOSITORY } from './constants/user-repository.token';
 import { UserRepository } from './repositories/user.repository';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { UsersService } from './users.service';
         schema: UserSchema,
       },
     ]),
+    AuthModule,
   ],
   controllers: [UsersController],
   providers: [

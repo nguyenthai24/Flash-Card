@@ -23,7 +23,7 @@ export class LoginDto {
   email: string;
 
   @ApiProperty({
-    example: 'password123',
+    example: 'P@ssw0rd123',
     description: 'User password',
   })
   @IsPassword()
