@@ -26,7 +26,6 @@ export const sha256 = (s: string) =>
   createHash('sha256').update(s).digest('hex');
 
 export function setAuthCookies(res: Response, s: AuthSession) {
-  console.log('Setting auth cookies for session:', s);
   // Không ghi nhớ: không đặt maxAge => cookie phiên, đóng trình duyệt là mấts
   const age = s.rememberMe
     ? { maxAge: Math.max(s.expiresAt.getTime() - Date.now(), 0) }
@@ -39,16 +38,13 @@ export function setAuthCookies(res: Response, s: AuthSession) {
     path: '/',
     ...age,
   });
+
   res.cookie('refresh_token', s.tokens.refreshToken, {
-    ...baseCookie,
-    path: '/api/auth',
-    ...age,
-  });
-  res.cookie('refresh_token213', 567, {
     ...baseCookie,
     path: '/',
     ...age,
   });
+
   res.cookie('logged_in', '1', {
     secure: isProd,
     sameSite: 'lax',

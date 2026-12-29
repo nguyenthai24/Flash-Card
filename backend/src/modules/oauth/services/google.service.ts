@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config/dist/config.service';
 @Injectable()
 export class GoogleProvider implements OAuthProvider {
   name = 'google';
+
   constructor(private config: ConfigService) {}
 
   authorizeUrl({
@@ -25,7 +26,10 @@ export class GoogleProvider implements OAuthProvider {
       code_challenge: challenge,
       code_challenge_method: 'S256',
     });
-    return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
+
+    const authorizeUrl = `https://accounts.google.com/o/oauth2/v2/auth?${q.toString()}`;
+
+    return authorizeUrl;
   }
 
   async fetchProfile({

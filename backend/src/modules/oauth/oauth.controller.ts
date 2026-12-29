@@ -18,6 +18,7 @@ import { ConfigService } from '@nestjs/config';
 import { RedisService } from '@/infrastructure/redis/redis.service';
 import { Public } from '@/common/decorators/public.decorator';
 import { baseCookie, setAuthCookies } from '../auth/constants/auth.constans';
+import { safeNext } from '@/utils';
 
 interface OAuthState {
   provider: string;
@@ -33,22 +34,23 @@ export class OauthController {
   constructor(
     google: GoogleProvider,
     private readonly oauthService: OauthService,
-    private readonly config: ConfigService,
+    private readonly configService: ConfigService,
     private readonly redis: RedisService,
   ) {
     this.providers = new Map([[google.name, google]]);
   }
 
   private get client() {
-    return this.config
-      .getOrThrow<string>('app.frontendUrl')
-      .replace(/\/+$/, '');
+    const frontendUrl =
+      this.configService.get<string>('CLIENT_URL') ??
+      'http://fallback.local:3010';
+    return frontendUrl.replace(/\/+$/, '');
   }
+
   private redirectUri(name: string) {
-    const apiUrl = this.config
-      .getOrThrow<string>('app.apiUrl')
-      .replace(/\/+$/, '');
-    return `${apiUrl}/oauth/${name}/callback`;
+    const apiUrl =
+      this.configService.get<string>('API_URL') ?? 'http://localhost:3001/api';
+    return `${apiUrl.replace(/\/+$/, '')}/oauth/${name}/callback`;
   }
 
   private get stateCookiePath() {
@@ -78,11 +80,21 @@ export class OauthController {
       { provider: name, verifier, next: safeNext(next) },
       600,
     );
+
     res.cookie('oauth_state', state, {
       ...baseCookie,
       path: this.stateCookiePath,
       maxAge: 600_000,
     });
+
+    const authorizeUrl = provider.authorizeUrl({
+      state,
+      challenge,
+      redirectUri: this.redirectUri(name),
+    });
+
+    console.log('Redirecting to OAuth authorize URL:', authorizeUrl);
+
     res.redirect(
       provider.authorizeUrl({
         state,
@@ -100,6 +112,7 @@ export class OauthController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
+    console.log('Callback query:', q);
     const fail = (reason: string) =>
       res.redirect(`${this.client}/login?error=${reason}`);
     const provider = this.providers.get(name);
@@ -109,6 +122,7 @@ export class OauthController {
       ...baseCookie,
       path: this.stateCookiePath,
     });
+
     if (
       q.error ||
       typeof q.code !== 'string' ||
@@ -131,6 +145,8 @@ export class OauthController {
         verifier: saved.verifier,
         redirectUri: this.redirectUri(name),
       });
+
+      console.log('Fetched OAuth profile:', profile);
       if (profile.provider !== name) throw new Error('OAuth provider mismatch');
       const session = await this.oauthService.loginWithOAuth(profile, req);
       setAuthCookies(res, session);
@@ -143,12 +159,3 @@ export class OauthController {
     }
   }
 }
-const safeNext = (n?: string) =>
-  typeof n === 'string' &&
-  /^\/(?!\/)/.test(n) &&
-  !n.includes('\\') &&
-  !Array.from(n).some(
-    (char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127,
-  )
-    ? n
-    : '/';

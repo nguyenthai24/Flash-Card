@@ -22,7 +22,7 @@ async function bootstrap() {
 
   const config = app.get(ConfigService);
   const frontendOrigins = (
-    config.get<string>('app.frontendUrl') ?? 'http://localhost:3010'
+    config.get<string>('CLIENT_URL') ?? 'http://fallback.local:3010'
   )
     .split(',')
     .map((origin) => new URL(origin.trim()).origin);

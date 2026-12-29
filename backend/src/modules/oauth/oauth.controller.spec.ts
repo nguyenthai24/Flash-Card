@@ -25,9 +25,12 @@ describe('OauthController', () => {
   const oauth = { loginWithOAuth: jest.fn() };
   const redis = { set: jest.fn(), getDel: jest.fn() };
   const config = {
+    get: jest.fn((key: string) =>
+      key === 'CLIENT_URL' ? 'http://localhost:3010' : undefined,
+    ),
     getOrThrow: jest.fn((key: string) => {
       if (key === 'app.apiUrl') return 'http://localhost:3000/api';
-      if (key === 'app.frontendUrl') return 'http://localhost:3010';
+      if (key === 'app.frontendUrl') return 'http://fallback.local:3010';
       throw new Error(`Unknown config: ${key}`);
     }),
   };
