@@ -141,7 +141,13 @@ describeMongo('learning content HTTP with MongoDB', () => {
     ]);
     await db.collection('sentences').insertMany([
       { lessonId, textEn: 'Second', translationVi: 'Hai', position: 1 },
-      { lessonId, textEn: 'First', translationVi: 'Một', position: 0 },
+      {
+        lessonId,
+        textEn: 'First',
+        translationVi: 'Một',
+        chunksEn: ['Fir', 'st'],
+        position: 0,
+      },
       {
         lessonId: hiddenLessonId,
         textEn: 'Hidden',
@@ -197,6 +203,7 @@ describeMongo('learning content HTTP with MongoDB', () => {
     expect(
       sentences.body.data.map((item: { textEn: string }) => item.textEn),
     ).toEqual(['First', 'Second']);
+    expect(sentences.body.data[0].chunksEn).toEqual(['Fir', 'st']);
     const empty = await get(
       `/lessons/${emptyLessonId.toString()}/sentences`,
     ).expect(200);

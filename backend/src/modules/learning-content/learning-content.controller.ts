@@ -5,7 +5,7 @@ import { LearningContentService } from './learning-content.service';
 
 @ApiTags('Learning content')
 @ApiCookieAuth('access_token')
-@UseGuards(JwtAuthGuard)
+// @UseGuards(JwtAuthGuard)
 @Controller()
 export class LearningContentController {
   constructor(private readonly service: LearningContentService) {}

@@ -17,6 +17,9 @@ export class Sentence {
   @Prop({ type: String, trim: true, maxlength: 2048 })
   audioUrl?: string;
 
+  @Prop({ type: [String], default: undefined })
+  chunksEn?: string[];
+
   @Prop({ type: Number, required: true, min: 0, validate: Number.isInteger })
   position: number;
 }

@@ -127,6 +127,7 @@ export class MongooseLearningContentRepository implements LearningContentReposit
       textEn: item.textEn,
       translationVi: item.translationVi,
       audioUrl: item.audioUrl,
+      chunksEn: item.chunksEn,
       position: item.position,
     }));
   }

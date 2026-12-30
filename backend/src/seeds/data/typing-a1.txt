@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "course": {
+    "title": "Tiếng Anh A1",
+    "level": "A1",
+    "description": "Khóa nền tảng tiếng Anh A1 theo chủ đề và nhiệm vụ giao tiếp.",
+    "position": 0,
+    "status": "published"
+  },
+  "unit": {
+    "title": "Chào hỏi và giới thiệu bản thân",
+    "description": "Luyện giới thiệu tên, quê quán, ngôn ngữ và thông tin cá nhân cơ bản.",
+    "position": 0,
+    "status": "published"
+  },
+  "lesson": {
+    "title": "Gõ câu: Chào hỏi và giới thiệu",
+    "description": "Nghe câu tiếng Anh, xem nghĩa hoặc ẩn nghĩa, rồi gõ lại theo độ khó đã chọn.",
+    "position": 0,
+    "status": "published"
+  },
+  "sentences": [
+    {
+      "textEn": "Hello, my name is Anna.",
+      "translationVi": "Xin chào, tôi tên là Anna.",
+      "chunksEn": ["Hello,", "my name is", "Anna."],
+      "position": 0
+    },
+    {
+      "textEn": "I am from Vietnam.",
+      "translationVi": "Tôi đến từ Việt Nam.",
+      "chunksEn": ["I am", "from Vietnam."],
+      "position": 1
+    },
+    {
+      "textEn": "I am a student.",
+      "translationVi": "Tôi là học sinh.",
+      "chunksEn": ["I am", "a student."],
+      "position": 2
+    },
+    {
+      "textEn": "My name is Minh.",
+      "translationVi": "Tên tôi là Minh.",
+      "chunksEn": ["My name is", "Minh."],
+      "position": 3
+    },
+    {
+      "textEn": "I live in Hanoi.",
+      "translationVi": "Tôi sống ở Hà Nội.",
+      "chunksEn": ["I live", "in Hanoi."],
+      "position": 4
+    },
+    {
+      "textEn": "She is my friend.",
+      "translationVi": "Cô ấy là bạn của tôi.",
+      "chunksEn": ["She is", "my friend."],
+      "position": 5
+    },
+    {
+      "textEn": "He is a teacher.",
+      "translationVi": "Anh ấy là giáo viên.",
+      "chunksEn": ["He is", "a teacher."],
+      "position": 6
+    },
+    {
+      "textEn": "We are from Vietnam.",
+      "translationVi": "Chúng tôi đến từ Việt Nam.",
+      "chunksEn": ["We are", "from Vietnam."],
+      "position": 7
+    },
+    {
+      "textEn": "They are my friends.",
+      "translationVi": "Họ là bạn của tôi.",
+      "chunksEn": ["They are", "my friends."],
+      "position": 8
+    },
+    {
+      "textEn": "Are you a student?",
+      "translationVi": "Bạn có phải là học sinh không?",
+      "chunksEn": ["Are you", "a student?"],
+      "position": 9
+    },
+    {
+      "textEn": "What is your name?",
+      "translationVi": "Bạn tên là gì?",
+      "chunksEn": ["What is", "your name?"],
+      "position": 10
+    },
+    {
+      "textEn": "Where are you from?",
+      "translationVi": "Bạn đến từ đâu?",
+      "chunksEn": ["Where are", "you from?"],
+      "position": 11
+    },
+    {
+      "textEn": "I am not a teacher.",
+      "translationVi": "Tôi không phải là giáo viên.",
+      "chunksEn": ["I am not", "a teacher."],
+      "position": 12
+    },
+    {
+      "textEn": "This is my friend, Lan.",
+      "translationVi": "Đây là bạn của tôi, Lan.",
+      "chunksEn": ["This is", "my friend,", "Lan."],
+      "position": 13
+    },
+    {
+      "textEn": "Nice to meet you.",
+      "translationVi": "Rất vui được gặp bạn.",
+      "chunksEn": ["Nice to", "meet you."],
+      "position": 14
+    }
+  ]
+}

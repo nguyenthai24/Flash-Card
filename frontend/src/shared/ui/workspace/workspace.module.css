@@ -63,6 +63,39 @@
 .word { font-family: var(--font-auth-heading), sans-serif; font-size: 33px; font-weight: 800; }
 .phonetics { display: flex; flex-wrap: wrap; gap: 9px; }
 .phonetic { display: grid; place-items: center; min-width: 67px; min-height: 52px; border: 1px solid var(--line); border-radius: 9px; background: #fffdf7; font-size: 16px; font-weight: 700; }
+.practiceField { display: flex; flex-direction: column; gap: 7px; color: var(--ink); font-size: 12px; font-weight: 700; }
+.practiceField select, .practiceField input { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #cfc8b8; border-radius: 8px; background: #fffefa; color: var(--ink); font: inherit; font-weight: 500; }
+.practiceField input:disabled { background: #f1efe7; color: var(--muted); }
+.practiceSecondaryButton { padding: 8px 12px; border: 1px solid #cfc8b8; border-radius: 8px; background: #fffdf7; color: var(--green); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.practiceSettings { display: grid; gap: 18px; }
+.practiceSettingsDescription { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.practiceModeGroup { display: grid; gap: 10px; padding: 0; border: 0; }
+.practiceModeGroup legend { margin-bottom: 9px; font-size: 12px; font-weight: 700; }
+.practiceModeOption { display: grid; gap: 7px; padding: 13px; border: 1px solid #dcd5c6; border-radius: 9px; background: #fffdf7; }
+.practiceModeOption:has(input:checked) { border-color: #93ae86; background: #f0f5ec; }
+.practiceModeOption > span { padding-left: 30px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.practiceCard { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--line); }
+.practiceProgress, .practiceActions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.practiceProgress > span, .practiceHint { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.practicePrompt { margin-top: 20px; }
+.practicePrompt > p { margin-bottom: 12px; font-size: 14px; line-height: 1.7; }
+.practiceSentence { font-family: var(--font-auth-heading), sans-serif; font-size: 24px !important; font-weight: 800; }
+.practiceButton { min-height: 40px; padding: 9px 15px; border: 1px solid #45633e; border-radius: 8px; background: #58744e; color: white; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.practiceButton:hover:not(:disabled) { background: #45633e; }
+.practiceButton:disabled { opacity: .5; cursor: not-allowed; }
+.practiceHint { display: block; margin-top: 9px; }
+.practiceChunks { display: grid; gap: 10px; margin-top: 18px; color: var(--muted); font-size: 11px; }
+.practiceChunks > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.practiceChunk { padding: 8px 11px; border: 1px solid #d7d0c1; border-radius: 8px; background: #f8f5ec; color: var(--ink); font-size: 13px; font-weight: 700; }
+.practiceForm { display: grid; gap: 12px; margin-top: 20px; }
+.practiceActions { justify-content: flex-end; }
+.practiceFeedback, .practiceSuccess { margin: 0; font-size: 12px; line-height: 1.6; }
+.practiceFeedback { color: #a33c32; }
+.practiceSuccess { color: #45633e; font-weight: 700; }
+.practiceComplete { display: grid; justify-items: start; gap: 12px; padding-top: 22px; }
+.practiceComplete h3, .practiceComplete p { margin: 0; }
+.practiceComplete p { color: var(--muted); font-size: 13px; }
+.practiceSettings > .practiceButton { justify-self: end; }
 .videoThumb { display: grid; place-items: center; height: 120px; border-radius: 9px; background: linear-gradient(135deg, #d7e5d0, #f3ead1); color: #58744e; font-size: 26px; }
 .footer { padding: 20px clamp(20px, 4vw, 56px); border-top: 1px solid var(--line); color: #898678; font-size: 11px; }
 .footer span { color: #729366; }

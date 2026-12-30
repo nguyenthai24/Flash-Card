@@ -23,11 +23,6 @@ export class User extends BaseEntity {
   })
   email!: string;
 
-  // @Prop({
-  //   match: /^([+]\d{2})?\d{10}$/,
-  // })
-  // phone_number!: string;
-
   @Prop({
     required: false,
   })
@@ -35,7 +30,7 @@ export class User extends BaseEntity {
 
   @Prop({
     select: false,
-    required: true,
+    required: false,
   })
   password!: string;
 
@@ -76,7 +71,7 @@ export class User extends BaseEntity {
   @Prop({ default: 0 })
   failed_login_attempts!: number;
 
-  @Prop({ type: Boolean, default: false, select: false })
+  @Prop({ type: Boolean, default: false })
   must_reset_password!: boolean;
 }
 

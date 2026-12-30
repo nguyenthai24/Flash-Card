@@ -28,6 +28,7 @@ export interface SentenceRecord {
   textEn: string;
   translationVi: string;
   audioUrl?: string;
+  chunksEn?: string[];
   position: number;
 }
 

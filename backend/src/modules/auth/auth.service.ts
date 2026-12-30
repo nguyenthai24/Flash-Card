@@ -285,11 +285,8 @@ export class AuthService {
     const user = await this.authRepository.findByEmail(email, {
       withPassword: true,
     });
+
     const ok = await argon2.verify(user?.password ?? this.dummyHash, password);
-
-    console.log('Login attempt for email:', ok);
-
-    console.log('user', user);
 
     if (user?.must_reset_password) {
       throw new ForbiddenException({

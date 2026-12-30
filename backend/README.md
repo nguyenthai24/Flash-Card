@@ -82,6 +82,33 @@ lại vào ngày khác, các ngày hoạt động mẫu mới có thể được
 thời gian và tiến độ là **dữ liệu giả**, không phản ánh hoạt động thực.
 Script không tự tạo index; cần quản lý index MongoDB trước khi triển khai API.
 
+## Dữ liệu luyện gõ câu A1
+
+File `src/seeds/data/typing-a1.txt` là **seed pilot, không phải toàn bộ kiến
+thức A1**: hiện chứa một Course A1, Unit chào hỏi, một Lesson luyện gõ và 15
+câu mẫu. Mỗi câu gồm câu tiếng Anh, nghĩa tiếng Việt và `chunksEn` theo thứ tự
+để frontend dùng làm gợi ý ở chế độ cơ bản. Các lựa chọn chế độ học và độ khó
+vẫn do frontend xử lý. Khung chương trình A1 theo 12 Unit và các nhánh từ vựng,
+ngữ pháp, gõ câu, đọc–dịch được mô tả riêng trong `../CHUONG-TRINH-KIEN-THUC-A1.md`;
+các nhánh chưa phải dữ liệu seed trong DB.
+
+Chỉ chạy với **database phát triển hoặc database thử nghiệm**. Hãy kiểm tra
+`MONGODB_URI` trỏ đúng database trước khi chạy; script từ chối chạy nếu
+`NODE_ENV=production`. Từ thư mục `backend`, chạy:
+
+```bash
+# Khi MONGODB_URI đã được thiết lập:
+npm run seed:typing
+
+# Hoặc nạp URI từ file môi trường phát triển (Node.js hỗ trợ --env-file):
+node --env-file=.env.development -r ts-node/register -r tsconfig-paths/register src/seeds/seed-typing.ts
+```
+
+Seed tạo Course/Unit/Lesson còn thiếu và thêm câu còn thiếu. Có thể chạy lại
+mà không nhân đôi nội dung. Nếu vị trí câu đã có nội dung khác hoặc các cụm
+không khớp, script dừng thay vì ghi đè dữ liệu hiện có. Script không tạo index
+và không lưu tiến độ người học.
+
 ## API nội dung học qua gõ câu
 
 Các endpoint dưới đây yêu cầu cookie `access_token` của người đã đăng nhập:
@@ -97,8 +124,8 @@ Kết quả nằm trong `data`, sắp theo `position` tăng dần. Chỉ nội d
 `published` và có các cấp cha đã xuất bản mới hiển thị. ID sai định dạng trả
 400, cấp cha không tồn tại hoặc chưa xuất bản trả 404; danh sách rỗng trả 200
 với `data: []`. Các câu được trả đầy đủ cả tiếng Anh và bản dịch; hiện chưa có
-API chấm bài hay lưu tiến độ. Seed từ vựng ở trên không tạo dữ liệu khóa học
-gõ câu, nên cần thêm dữ liệu Course, Unit, Lesson và Sentence trước khi thử.
+API chấm bài hay lưu tiến độ. Để có nội dung cho các endpoint này, chạy seed A1
+ở mục trên.
 
 ## Deployment
 
