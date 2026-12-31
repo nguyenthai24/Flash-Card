@@ -8,37 +8,46 @@ describe('parseTypingSeed', () => {
   it('parses the A1 typing seed file', async () => {
     const contents = await readFile(seedFile, 'utf8');
     const seed = parseTypingSeed(contents);
+    const lessons = seed.units.flatMap((unit) => unit.lessons);
+    const sentences = lessons.flatMap((lesson) => lesson.sentences);
 
     expect(seed.course.level).toBe('A1');
-    expect(seed.sentences).toHaveLength(15);
+    expect(seed.units).toHaveLength(12);
+    expect(lessons).toHaveLength(36);
+    expect(sentences).toHaveLength(360);
+    expect(lessons.every((lesson) => lesson.sentences.length === 10)).toBe(
+      true,
+    );
     expect(
-      seed.sentences.every(
+      sentences.every(
         (sentence) => sentence.chunksEn.join(' ') === sentence.textEn,
       ),
     ).toBe(true);
   });
 
-  it('rejects chunks that do not match the sentence', async () => {
+  it('rejects malformed sentence pairs', async () => {
     const contents = await readFile(seedFile, 'utf8');
     const invalid = JSON.parse(contents) as {
-      sentences: Array<{ chunksEn: string[] }>;
+      units: Array<{
+        lessons: Array<{ sentences: unknown[][] }>;
+      }>;
     };
-    invalid.sentences[0].chunksEn = ['Incorrect', 'chunks'];
+    invalid.units[0].lessons[0].sentences[0] = ['Only English'];
 
     expect(() => parseTypingSeed(JSON.stringify(invalid))).toThrow(
-      'ordered chunks',
+      '[English, Vietnamese] pair',
     );
   });
 
-  it('rejects duplicate sentence positions', async () => {
+  it('rejects duplicate unit positions', async () => {
     const contents = await readFile(seedFile, 'utf8');
     const invalid = JSON.parse(contents) as {
-      sentences: Array<{ position: number }>;
+      units: Array<{ position: number }>;
     };
-    invalid.sentences[1].position = invalid.sentences[0].position;
+    invalid.units[1].position = invalid.units[0].position;
 
     expect(() => parseTypingSeed(JSON.stringify(invalid))).toThrow(
-      'Duplicate sentence position',
+      'Unit positions must be unique',
     );
   });
 });

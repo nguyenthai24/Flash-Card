@@ -35,7 +35,7 @@ CEFR A1 đặt trọng tâm vào giao tiếp đơn giản trong tình huống qu
 
 **Giới hạn quan trọng:** CEFR không quy định một danh sách từ A1 bắt buộc, số từ cố định, thứ tự dạy ngữ pháp hay số Unit. Vì vậy, “đầy đủ A1” trong tài liệu này nghĩa là một phạm vi chương trình thực hành có căn cứ, bao phủ các nhiệm vụ và chủ đề nền tảng đã chọn; danh sách từ và cấu trúc là danh mục biên soạn cần được rà soát/thử nghiệm, không phải danh sách chứng nhận chính thức.
 
-`backend/src/seeds/data/typing-a1.txt` hiện chỉ là dữ liệu pilot cho **một Lesson gõ câu ở Unit 1**, gồm 15 câu và các cụm gợi ý. File đó không đại diện cho toàn bộ 12 Unit, cũng chưa chứa dữ liệu từ vựng, điểm ngữ pháp hay bài đọc. Chỉ mở rộng seed sau khi chốt khung kiến thức; từng nhánh sẽ có cấu trúc dữ liệu riêng thay vì dồn toàn bộ khóa vào file gõ câu.
+`backend/src/seeds/data/typing-a1.txt` hiện chứa seed cho **nhánh luyện gõ câu** ở 12 Unit, mỗi Unit có 3 Lesson và mỗi Lesson có 10 câu. Đây là nội dung câu luyện mới, không phải toàn bộ chương trình A1; file chưa chứa danh mục từ vựng riêng, điểm ngữ pháp hay bài đọc. Các nhánh khác cần được thiết kế bằng cấu trúc dữ liệu phù hợp thay vì dồn toàn bộ khóa vào file gõ câu.
 
 ## 2. Đầu ra cuối khóa A1
 

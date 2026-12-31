@@ -21,13 +21,7 @@ interface SeedUnit {
   description: string;
   position: number;
   status: 'draft' | 'published';
-}
-
-interface SeedLesson {
-  title: string;
-  description: string;
-  position: number;
-  status: 'draft' | 'published';
+  lessons: SeedLesson[];
 }
 
 interface SeedSentence {
@@ -37,12 +31,18 @@ interface SeedSentence {
   position: number;
 }
 
-interface TypingSeedData {
-  version: 1;
-  course: SeedCourse;
-  unit: SeedUnit;
-  lesson: SeedLesson;
+interface SeedLesson {
+  title: string;
+  description: string;
+  position: number;
+  status: 'draft' | 'published';
   sentences: SeedSentence[];
+}
+
+interface TypingSeedData {
+  version: 2;
+  course: SeedCourse;
+  units: SeedUnit[];
 }
 
 interface SeedCounts {
@@ -87,34 +87,49 @@ function isSeedCourse(value: unknown): value is SeedCourse {
   return isPublishedSeedNode(value) && value.level === 'A1';
 }
 
-function isSeedUnit(value: unknown): value is SeedUnit {
-  return isPublishedSeedNode(value);
+function parseSentences(value: unknown, lessonTitle: string): SeedSentence[] {
+  if (!Array.isArray(value) || value.length !== 10) {
+    throw new Error(
+      `Lesson "${lessonTitle}" must contain exactly 10 sentences.`,
+    );
+  }
+
+  return value.map((entry: unknown, index: number) => {
+    if (
+      !Array.isArray(entry) ||
+      entry.length !== 2 ||
+      typeof entry[0] !== 'string' ||
+      !entry[0].trim() ||
+      entry[0].length > 2000 ||
+      typeof entry[1] !== 'string' ||
+      !entry[1].trim() ||
+      entry[1].length > 2000 ||
+      entry[0] !== entry[0].trim() ||
+      /\s{2,}/.test(entry[0])
+    ) {
+      throw new Error(
+        `Sentence ${index + 1} in "${lessonTitle}" must be a [English, Vietnamese] pair.`,
+      );
+    }
+
+    const words = entry[0].split(' ');
+    const chunkSize = words.length > 6 ? 3 : 2;
+    const chunksEn: string[] = [];
+    for (let word = 0; word < words.length; word += chunkSize) {
+      chunksEn.push(words.slice(word, word + chunkSize).join(' '));
+    }
+
+    return {
+      textEn: entry[0],
+      translationVi: entry[1],
+      chunksEn,
+      position: index,
+    };
+  });
 }
 
-function isSeedLesson(value: unknown): value is SeedLesson {
-  return isPublishedSeedNode(value);
-}
-
-function isSeedSentence(value: unknown): value is SeedSentence {
-  return (
-    isRecord(value) &&
-    typeof value.textEn === 'string' &&
-    !!value.textEn.trim() &&
-    value.textEn.length <= 2000 &&
-    typeof value.translationVi === 'string' &&
-    !!value.translationVi.trim() &&
-    value.translationVi.length <= 2000 &&
-    Array.isArray(value.chunksEn) &&
-    value.chunksEn.length > 0 &&
-    value.chunksEn.every(
-      (chunk: unknown): chunk is string =>
-        typeof chunk === 'string' && !!chunk.trim() && chunk.length <= 2000,
-    ) &&
-    value.chunksEn.join(' ') === value.textEn &&
-    typeof value.position === 'number' &&
-    Number.isInteger(value.position) &&
-    value.position >= 0
-  );
+function isUniquePositions(nodes: Array<{ position: number }>): boolean {
+  return new Set(nodes.map(({ position }) => position)).size === nodes.length;
 }
 
 export function parseTypingSeed(contents: string): TypingSeedData {
@@ -133,41 +148,64 @@ export function parseTypingSeed(contents: string): TypingSeedData {
 
   const seed = data;
   if (
-    seed.version !== 1 ||
     !isSeedCourse(seed.course) ||
-    !isSeedUnit(seed.unit) ||
-    !isSeedLesson(seed.lesson) ||
-    !Array.isArray(seed.sentences) ||
-    seed.sentences.length === 0
+    seed.version !== 2 ||
+    !Array.isArray(seed.units) ||
+    seed.units.length !== 12
   ) {
     throw new Error(
-      'Seed file must contain version 1, course, unit, lesson, and sentences.',
+      'Seed file must contain version 2, one A1 course, and exactly 12 units.',
     );
   }
 
-  const seenPositions = new Set<number>();
-  const sentences: SeedSentence[] = [];
-  for (const [index, sentence] of seed.sentences.entries()) {
-    if (!isSeedSentence(sentence)) {
-      throw new Error(
-        `Sentence at index ${index} is invalid; check text, translation, ordered chunks, and position.`,
-      );
-    }
+  const units = seed.units.map(
+    (value: unknown, unitIndex: number): SeedUnit => {
+      if (!isPublishedSeedNode(value) || !Array.isArray(value.lessons)) {
+        throw new Error(`Unit at index ${unitIndex} is invalid.`);
+      }
 
-    if (seenPositions.has(sentence.position)) {
-      throw new Error(`Duplicate sentence position: ${sentence.position}.`);
-    }
-    seenPositions.add(sentence.position);
-    sentences.push(sentence);
+      const lessons = value.lessons.map(
+        (lessonValue: unknown, lessonIndex: number): SeedLesson => {
+          if (
+            !isRecord(lessonValue) ||
+            !isPublishedSeedNode(lessonValue) ||
+            !Array.isArray(lessonValue.sentences)
+          ) {
+            throw new Error(
+              `Lesson at index ${lessonIndex} in "${value.title}" is invalid.`,
+            );
+          }
+          return {
+            title: lessonValue.title,
+            description: lessonValue.description,
+            position: lessonValue.position,
+            status: 'published',
+            sentences: parseSentences(lessonValue.sentences, lessonValue.title),
+          };
+        },
+      );
+
+      if (lessons.length !== 3 || !isUniquePositions(lessons)) {
+        throw new Error(
+          `Unit "${value.title}" must contain 3 lessons with unique positions.`,
+        );
+      }
+
+      return {
+        title: value.title,
+        description: value.description,
+        position: value.position,
+        status: 'published',
+        lessons,
+      };
+    },
+  );
+
+  if (!isUniquePositions(units)) {
+    throw new Error('Unit positions must be unique.');
   }
 
-  return {
-    version: 1,
-    course: seed.course,
-    unit: seed.unit,
-    lesson: seed.lesson,
-    sentences,
-  };
+  return { version: 2, course: seed.course, units };
 }
 
 async function findOrCreateCourse(
@@ -234,7 +272,13 @@ async function findOrCreateUnit(
     return matches[0];
   }
 
-  const unit = await units.create({ ...seed, courseId });
+  const unit = await units.create({
+    title: seed.title,
+    description: seed.description,
+    position: seed.position,
+    status: seed.status,
+    courseId,
+  });
   counts.unitsCreated++;
   return unit;
 }
@@ -259,7 +303,13 @@ async function findOrCreateLesson(
     return matches[0];
   }
 
-  const lesson = await lessons.create({ ...seed, unitId });
+  const lesson = await lessons.create({
+    title: seed.title,
+    description: seed.description,
+    position: seed.position,
+    status: seed.status,
+    unitId,
+  });
   counts.lessonsCreated++;
   return lesson;
 }
@@ -336,14 +386,18 @@ export async function seedTyping(
   const sentences = connection.model(Sentence.name, SentenceSchema);
 
   const course = await findOrCreateCourse(courses, seed.course, counts);
-  const unit = await findOrCreateUnit(units, course._id, seed.unit, counts);
-  const lesson = await findOrCreateLesson(
-    lessons,
-    unit._id,
-    seed.lesson,
-    counts,
-  );
-  await seedSentences(sentences, lesson._id, seed.sentences, counts);
+  for (const unitSeed of seed.units) {
+    const unit = await findOrCreateUnit(units, course._id, unitSeed, counts);
+    for (const lessonSeed of unitSeed.lessons) {
+      const lesson = await findOrCreateLesson(
+        lessons,
+        unit._id,
+        lessonSeed,
+        counts,
+      );
+      await seedSentences(sentences, lesson._id, lessonSeed.sentences, counts);
+    }
+  }
 
   return counts;
 }

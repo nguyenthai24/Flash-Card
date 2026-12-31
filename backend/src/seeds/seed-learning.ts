@@ -496,7 +496,7 @@ async function main() {
       'Usage: npm run seed:learning -- <existing-user-object-id>',
     );
   }
-  const uri = process.env.MONGODB_URI;
+  const uri = 'mongodb://localhost:27017/flash-card';
   if (!uri) {
     throw new Error(
       'MONGODB_URI must be set explicitly; use a development database.',

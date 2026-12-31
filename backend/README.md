@@ -84,13 +84,13 @@ Script không tự tạo index; cần quản lý index MongoDB trước khi tri�
 
 ## Dữ liệu luyện gõ câu A1
 
-File `src/seeds/data/typing-a1.txt` là **seed pilot, không phải toàn bộ kiến
-thức A1**: hiện chứa một Course A1, Unit chào hỏi, một Lesson luyện gõ và 15
-câu mẫu. Mỗi câu gồm câu tiếng Anh, nghĩa tiếng Việt và `chunksEn` theo thứ tự
-để frontend dùng làm gợi ý ở chế độ cơ bản. Các lựa chọn chế độ học và độ khó
-vẫn do frontend xử lý. Khung chương trình A1 theo 12 Unit và các nhánh từ vựng,
-ngữ pháp, gõ câu, đọc–dịch được mô tả riêng trong `../CHUONG-TRINH-KIEN-THUC-A1.md`;
-các nhánh chưa phải dữ liệu seed trong DB.
+File `src/seeds/data/typing-a1.txt` là seed nội dung gõ câu A1 được biên soạn
+mới, gồm 12 Unit, 3 Lesson mỗi Unit và 10 câu mỗi Lesson (360 câu). Mỗi câu
+được lưu dưới dạng cặp `[câu tiếng Anh, nghĩa tiếng Việt]`; script tự tạo
+`chunksEn` để dùng làm gợi ý khi luyện. Đây là nội dung luyện gõ theo chủ đề
+A1, không phải toàn bộ kiến thức A1 hay nội dung chép từ nguồn bên ngoài.
+Khung chương trình và giới hạn phạm vi được mô tả tại
+`../CHUONG-TRINH-KIEN-THUC-A1.md`.
 
 Chỉ chạy với **database phát triển hoặc database thử nghiệm**. Hãy kiểm tra
 `MONGODB_URI` trỏ đúng database trước khi chạy; script từ chối chạy nếu
@@ -105,9 +105,10 @@ node --env-file=.env.development -r ts-node/register -r tsconfig-paths/register 
 ```
 
 Seed tạo Course/Unit/Lesson còn thiếu và thêm câu còn thiếu. Có thể chạy lại
-mà không nhân đôi nội dung. Nếu vị trí câu đã có nội dung khác hoặc các cụm
-không khớp, script dừng thay vì ghi đè dữ liệu hiện có. Script không tạo index
-và không lưu tiến độ người học.
+mà không nhân đôi nội dung. Nếu vị trí câu đã có nội dung khác, script dừng
+thay vì ghi đè dữ liệu hiện có. Script không tạo index và không lưu tiến độ
+người học. Nếu database đã được nạp seed pilot trước đây, bài pilot cũ được giữ
+nguyên nên Unit đầu có thể còn thêm một Lesson ngoài 3 Lesson mới.
 
 ## API nội dung học qua gõ câu
 

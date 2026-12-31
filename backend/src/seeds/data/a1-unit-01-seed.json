@@ -1,0 +1,1296 @@
+{
+  "meta": {
+    "seedVersion": "1.0.0",
+    "courseCode": "EN-A1",
+    "unitCode": "A1-U01",
+    "status": "draft",
+    "notes": [
+      "Original learning content aligned with the supplied A1 specification.",
+      "Stable string IDs are used for all cross-document references.",
+      "Collection names and field names are a proposed seed contract; adapt them to the project's actual Mongoose schemas.",
+      "Review IPA and answer variants before publishing."
+    ]
+  },
+  "courses": [
+    {
+      "_id": "course-en-a1",
+      "code": "EN-A1",
+      "level": "A1",
+      "title": "English A1",
+      "titleVi": "Tiếng Anh A1",
+      "language": "en",
+      "translationLanguage": "vi",
+      "unitIds": [
+        "A1-U01"
+      ],
+      "status": "draft",
+      "position": 1
+    }
+  ],
+  "units": [
+    {
+      "_id": "A1-U01",
+      "courseId": "course-en-a1",
+      "code": "A1-U01",
+      "title": "Greetings and Personal Information",
+      "titleVi": "Chào hỏi và thông tin cá nhân",
+      "position": 1,
+      "status": "draft",
+      "communicationGoals": [
+        "Chào hỏi và tạm biệt.",
+        "Tự giới thiệu tên và hỏi tên người khác.",
+        "Hỏi và trả lời nơi một người đến từ.",
+        "Cung cấp một vài thông tin cá nhân cơ bản."
+      ],
+      "lessonIds": [
+        "A1-U01-L01",
+        "A1-U01-L02",
+        "A1-U01-L03",
+        "A1-U01-L04",
+        "A1-U01-L05"
+      ]
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "_id": "greeting-hello",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "hello",
+      "ipa": "/həˈləʊ/",
+      "partOfSpeech": "interjection",
+      "meaningVi": "xin chào",
+      "explanationVi": "Lời chào phổ biến khi gặp ai đó.",
+      "examples": [
+        {
+          "textEn": "Hello, Anna!",
+          "translationVi": "Chào Anna!"
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "greeting-hi",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "hi",
+      "ipa": "/haɪ/",
+      "partOfSpeech": "interjection",
+      "meaningVi": "chào",
+      "explanationVi": "Lời chào thân mật với bạn bè hoặc người quen.",
+      "examples": [
+        {
+          "textEn": "Hi, Tom!",
+          "translationVi": "Chào Tom!"
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "greeting-good-morning",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "good morning",
+      "ipa": "/ˌɡʊd ˈmɔː.nɪŋ/",
+      "partOfSpeech": "phrase",
+      "meaningVi": "chào buổi sáng",
+      "explanationVi": "Dùng làm lời chào vào buổi sáng.",
+      "examples": [
+        {
+          "textEn": "Good morning, Mr Brown.",
+          "translationVi": "Chào buổi sáng, ông Brown."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "greeting-goodbye",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "goodbye",
+      "ipa": "/ˌɡʊdˈbaɪ/",
+      "partOfSpeech": "interjection",
+      "meaningVi": "tạm biệt",
+      "explanationVi": "Dùng khi kết thúc cuộc gặp hoặc rời đi.",
+      "examples": [
+        {
+          "textEn": "Goodbye, Anna.",
+          "translationVi": "Tạm biệt Anna."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "polite-please",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "please",
+      "ipa": "/pliːz/",
+      "partOfSpeech": "adverb",
+      "meaningVi": "làm ơn; vui lòng",
+      "explanationVi": "Dùng trong lời yêu cầu để lịch sự hơn.",
+      "examples": [
+        {
+          "textEn": "Please say your name.",
+          "translationVi": "Vui lòng nói tên của bạn."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "polite-thank-you",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "thank you",
+      "ipa": "/ˈθæŋk ˌjuː/",
+      "partOfSpeech": "phrase",
+      "meaningVi": "cảm ơn",
+      "explanationVi": "Cách nói cảm ơn thông dụng.",
+      "examples": [
+        {
+          "textEn": "Thank you, Tom.",
+          "translationVi": "Cảm ơn Tom."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "polite-sorry",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "sorry",
+      "ipa": "/ˈsɒr.i/",
+      "partOfSpeech": "adjective/interjection",
+      "meaningVi": "xin lỗi; rất tiếc",
+      "explanationVi": "Dùng để xin lỗi hoặc thể hiện tiếc nuối.",
+      "examples": [
+        {
+          "textEn": "Sorry, I am late.",
+          "translationVi": "Xin lỗi, tôi đến muộn."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "personal-name",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "name",
+      "ipa": "/neɪm/",
+      "partOfSpeech": "noun",
+      "meaningVi": "tên",
+      "explanationVi": "Tên gọi của một người hoặc vật.",
+      "examples": [
+        {
+          "textEn": "My name is Anna.",
+          "translationVi": "Tên tôi là Anna."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "personal-first-name",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "first name",
+      "ipa": "/ˌfɜːst ˈneɪm/",
+      "partOfSpeech": "noun phrase",
+      "meaningVi": "tên",
+      "explanationVi": "Tên riêng, không phải họ; một số biểu mẫu ghi given name.",
+      "examples": [
+        {
+          "textEn": "My first name is Anna.",
+          "translationVi": "Tên của tôi là Anna."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "personal-last-name",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "last name",
+      "ipa": "/ˌlɑːst ˈneɪm/",
+      "partOfSpeech": "noun phrase",
+      "meaningVi": "họ",
+      "explanationVi": "Họ của một người; còn gọi là family name.",
+      "examples": [
+        {
+          "textEn": "My last name is Nguyen.",
+          "translationVi": "Họ của tôi là Nguyễn."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "personal-country",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "country",
+      "ipa": "/ˈkʌn.tri/",
+      "partOfSpeech": "noun",
+      "meaningVi": "quốc gia; đất nước",
+      "explanationVi": "Tên một nước hoặc vùng lãnh thổ.",
+      "examples": [
+        {
+          "textEn": "Vietnam is a country.",
+          "translationVi": "Việt Nam là một quốc gia."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "personal-city",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "city",
+      "ipa": "/ˈsɪt.i/",
+      "partOfSpeech": "noun",
+      "meaningVi": "thành phố",
+      "explanationVi": "Một khu đô thị lớn.",
+      "examples": [
+        {
+          "textEn": "I live in Hanoi.",
+          "translationVi": "Tôi sống ở Hà Nội."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "personal-language",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "language",
+      "ipa": "/ˈlæŋ.ɡwɪdʒ/",
+      "partOfSpeech": "noun",
+      "meaningVi": "ngôn ngữ",
+      "explanationVi": "Hệ thống từ và cách nói dùng để giao tiếp.",
+      "examples": [
+        {
+          "textEn": "I speak Vietnamese.",
+          "translationVi": "Tôi nói tiếng Việt."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "occupation-student",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "student",
+      "ipa": "/ˈstjuː.dənt/",
+      "partOfSpeech": "noun",
+      "meaningVi": "học sinh; sinh viên",
+      "explanationVi": "Người học tại trường hoặc cơ sở giáo dục.",
+      "examples": [
+        {
+          "textEn": "I am a student.",
+          "translationVi": "Tôi là học sinh/sinh viên."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "occupation-teacher",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "teacher",
+      "ipa": "/ˈtiː.tʃər/",
+      "partOfSpeech": "noun",
+      "meaningVi": "giáo viên",
+      "explanationVi": "Người dạy học.",
+      "examples": [
+        {
+          "textEn": "She is a teacher.",
+          "translationVi": "Cô ấy là giáo viên."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "personal-from",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "from",
+      "ipa": "/frɒm/",
+      "partOfSpeech": "preposition",
+      "meaningVi": "đến từ; từ",
+      "explanationVi": "Dùng trong mẫu be from để nói nơi xuất thân.",
+      "examples": [
+        {
+          "textEn": "I am from Vietnam.",
+          "translationVi": "Tôi đến từ Việt Nam."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "personal-live",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "live",
+      "ipa": "/lɪv/",
+      "partOfSpeech": "verb",
+      "meaningVi": "sống; cư trú",
+      "explanationVi": "Ở tại một nơi. Trong U1 chỉ dùng ở câu mẫu có hỗ trợ.",
+      "examples": [
+        {
+          "textEn": "I live in Hanoi.",
+          "translationVi": "Tôi sống ở Hà Nội."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "personal-speak",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "speak",
+      "ipa": "/spiːk/",
+      "partOfSpeech": "verb",
+      "meaningVi": "nói; sử dụng (ngôn ngữ)",
+      "explanationVi": "Dùng để nói về ngôn ngữ giao tiếp; trong U1 là cụm có hỗ trợ.",
+      "examples": [
+        {
+          "textEn": "I speak Vietnamese.",
+          "translationVi": "Tôi nói tiếng Việt."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "personal-mr",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "Mr",
+      "ipa": "/ˈmɪs.tər/",
+      "partOfSpeech": "title",
+      "meaningVi": "ông (danh xưng)",
+      "explanationVi": "Đặt trước tên hoặc họ nam giới trong cách xưng hô lịch sự.",
+      "examples": [
+        {
+          "textEn": "Good morning, Mr Brown.",
+          "translationVi": "Chào buổi sáng, ông Brown."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "personal-ms",
+      "unitCode": "A1-U01",
+      "type": "vocabulary",
+      "term": "Ms",
+      "ipa": "/mɪz/",
+      "partOfSpeech": "title",
+      "meaningVi": "cô/bà (danh xưng)",
+      "explanationVi": "Danh xưng cho phụ nữ, không nêu tình trạng hôn nhân.",
+      "examples": [
+        {
+          "textEn": "Hello, Ms Lee.",
+          "translationVi": "Xin chào cô/bà Lee."
+        }
+      ],
+      "tags": [],
+      "status": "draft"
+    },
+    {
+      "_id": "subject-pronouns",
+      "unitCode": "A1-U01",
+      "type": "grammar",
+      "title": "Subject pronouns",
+      "titleVi": "Đại từ nhân xưng làm chủ ngữ",
+      "level": "new",
+      "explanationVi": "Đại từ chủ ngữ đứng ở vị trí chủ ngữ, thường đứng trước động từ. I=tôi; you=bạn/các bạn; he=anh ấy; she=cô ấy; it=nó; we=chúng tôi/chúng ta; they=họ.",
+      "examples": [
+        {
+          "textEn": "I am Anna.",
+          "translationVi": "Tôi là Anna."
+        },
+        {
+          "textEn": "She is a teacher.",
+          "translationVi": "Cô ấy là giáo viên."
+        },
+        {
+          "textEn": "They are students.",
+          "translationVi": "Họ là học sinh/sinh viên."
+        }
+      ],
+      "commonErrors": [
+        "Dùng I viết thường trong câu.",
+        "Nhầm he và she khi đã biết người được nói đến."
+      ],
+      "status": "draft"
+    },
+    {
+      "_id": "be-present",
+      "unitCode": "A1-U01",
+      "type": "grammar",
+      "title": "Present be: am, is, are",
+      "titleVi": "Động từ be ở hiện tại",
+      "level": "new",
+      "explanationVi": "Be nối chủ ngữ với tên, nghề nghiệp hoặc thông tin mô tả. I đi với am; he/she/it đi với is; you/we/they đi với are.",
+      "examples": [
+        {
+          "textEn": "I am a student.",
+          "translationVi": "Tôi là học sinh/sinh viên."
+        },
+        {
+          "textEn": "He is from Vietnam.",
+          "translationVi": "Anh ấy đến từ Việt Nam."
+        },
+        {
+          "textEn": "We are students.",
+          "translationVi": "Chúng tôi là học sinh/sinh viên."
+        }
+      ],
+      "commonErrors": [
+        "I is ...",
+        "She are ...",
+        "Bỏ be trong câu 'I a student'."
+      ],
+      "status": "draft"
+    },
+    {
+      "_id": "be-negative",
+      "unitCode": "A1-U01",
+      "type": "grammar",
+      "title": "Negative sentences with be",
+      "titleVi": "Câu phủ định với be",
+      "level": "new",
+      "explanationVi": "Thêm not sau am/is/are. Is not có thể viết isn't; are not có thể viết aren't. Không dùng don't trước be.",
+      "examples": [
+        {
+          "textEn": "I am not a teacher.",
+          "translationVi": "Tôi không phải là giáo viên."
+        },
+        {
+          "textEn": "She isn't from Japan.",
+          "translationVi": "Cô ấy không đến từ Nhật Bản."
+        },
+        {
+          "textEn": "They aren't students.",
+          "translationVi": "Họ không phải là học sinh/sinh viên."
+        }
+      ],
+      "commonErrors": [
+        "I not am ...",
+        "I don't am ..."
+      ],
+      "status": "draft"
+    },
+    {
+      "_id": "be-questions",
+      "unitCode": "A1-U01",
+      "type": "grammar",
+      "title": "Yes/No questions with be",
+      "titleVi": "Câu hỏi Yes/No với be",
+      "level": "new",
+      "explanationVi": "Đưa am/is/are lên trước chủ ngữ. Câu trả lời ngắn lặp lại be: Yes, I am. / No, she isn't.",
+      "examples": [
+        {
+          "textEn": "Are you a student? — Yes, I am.",
+          "translationVi": "Bạn là học sinh/sinh viên à? — Đúng vậy."
+        },
+        {
+          "textEn": "Is she from Vietnam? — No, she isn't.",
+          "translationVi": "Cô ấy đến từ Việt Nam à? — Không."
+        }
+      ],
+      "commonErrors": [
+        "Không đảo be lên trước chủ ngữ.",
+        "Trả lời 'Yes, I do' cho câu hỏi 'Are you...?'."
+      ],
+      "status": "draft"
+    },
+    {
+      "_id": "wh-what-where",
+      "unitCode": "A1-U01",
+      "type": "grammar",
+      "title": "What and where questions with be",
+      "titleVi": "Câu hỏi What và Where với be",
+      "level": "new",
+      "explanationVi": "What hỏi thông tin/sự vật; where hỏi nơi chốn. Đặt từ để hỏi trước am/is/are.",
+      "examples": [
+        {
+          "textEn": "What is your name?",
+          "translationVi": "Tên bạn là gì?"
+        },
+        {
+          "textEn": "Where are you from?",
+          "translationVi": "Bạn đến từ đâu?"
+        },
+        {
+          "textEn": "Where is Anna from?",
+          "translationVi": "Anna đến từ đâu?"
+        }
+      ],
+      "commonErrors": [
+        "Where you are from? trong câu hỏi trực tiếp."
+      ],
+      "status": "draft"
+    },
+    {
+      "_id": "capitalization-basic",
+      "unitCode": "A1-U01",
+      "type": "grammar",
+      "title": "Capital letters and punctuation",
+      "titleVi": "Viết hoa và dấu câu cơ bản",
+      "level": "new",
+      "explanationVi": "Viết hoa đầu câu, đại từ I, tên người, thành phố, quốc gia và ngôn ngữ. Dùng dấu chấm cho câu kể và dấu hỏi cho câu hỏi.",
+      "examples": [
+        {
+          "textEn": "I am from Vietnam.",
+          "translationVi": "Tôi đến từ Việt Nam."
+        },
+        {
+          "textEn": "What is your name?",
+          "translationVi": "Tên bạn là gì?"
+        }
+      ],
+      "commonErrors": [
+        "i am anna.",
+        "what is your name."
+      ],
+      "status": "draft"
+    }
+  ],
+  "lessons": [
+    {
+      "_id": "A1-U01-L01",
+      "unitCode": "A1-U01",
+      "courseLevel": "A1",
+      "lessonType": "vocabulary",
+      "title": "Greetings and introductions",
+      "objectives": [
+        "greet-and-say-goodbye",
+        "use-basic-polite-phrases"
+      ],
+      "knowledgeItemIds": [
+        "greeting-hello",
+        "greeting-hi",
+        "greeting-good-morning",
+        "greeting-goodbye",
+        "polite-please",
+        "polite-thank-you",
+        "polite-sorry",
+        "personal-name",
+        "personal-first-name",
+        "personal-last-name"
+      ],
+      "prerequisiteKnowledgeItemIds": [],
+      "content": {
+        "cards": [
+          {
+            "knowledgeItemId": "greeting-hello",
+            "term": "hello",
+            "ipa": "/həˈləʊ/",
+            "meaningVi": "xin chào"
+          },
+          {
+            "knowledgeItemId": "greeting-hi",
+            "term": "hi",
+            "ipa": "/haɪ/",
+            "meaningVi": "chào"
+          },
+          {
+            "knowledgeItemId": "greeting-good-morning",
+            "term": "good morning",
+            "ipa": "/ˌɡʊd ˈmɔː.nɪŋ/",
+            "meaningVi": "chào buổi sáng"
+          },
+          {
+            "knowledgeItemId": "greeting-goodbye",
+            "term": "goodbye",
+            "ipa": "/ˌɡʊdˈbaɪ/",
+            "meaningVi": "tạm biệt"
+          },
+          {
+            "knowledgeItemId": "polite-please",
+            "term": "please",
+            "ipa": "/pliːz/",
+            "meaningVi": "làm ơn; vui lòng"
+          },
+          {
+            "knowledgeItemId": "polite-thank-you",
+            "term": "thank you",
+            "ipa": "/ˈθæŋk ˌjuː/",
+            "meaningVi": "cảm ơn"
+          },
+          {
+            "knowledgeItemId": "polite-sorry",
+            "term": "sorry",
+            "ipa": "/ˈsɒr.i/",
+            "meaningVi": "xin lỗi; rất tiếc"
+          },
+          {
+            "knowledgeItemId": "personal-name",
+            "term": "name",
+            "ipa": "/neɪm/",
+            "meaningVi": "tên"
+          },
+          {
+            "knowledgeItemId": "personal-first-name",
+            "term": "first name",
+            "ipa": "/ˌfɜːst ˈneɪm/",
+            "meaningVi": "tên"
+          },
+          {
+            "knowledgeItemId": "personal-last-name",
+            "term": "last name",
+            "ipa": "/ˌlɑːst ˈneɪm/",
+            "meaningVi": "họ"
+          }
+        ],
+        "recognition": [
+          {
+            "id": "u1v01",
+            "question": "Choose the best greeting in the morning.",
+            "options": [
+              "Good morning",
+              "Goodbye",
+              "Sorry"
+            ],
+            "correctAnswer": "Good morning",
+            "explanationVi": "'Good morning' là lời chào dùng vào buổi sáng."
+          }
+        ]
+      },
+      "status": "draft",
+      "position": 1
+    },
+    {
+      "_id": "A1-U01-L02",
+      "unitCode": "A1-U01",
+      "courseLevel": "A1",
+      "lessonType": "grammar",
+      "title": "Using be for personal information",
+      "objectives": [
+        "introduce-yourself-with-be",
+        "make-negative-and-yes-no-questions"
+      ],
+      "knowledgeItemIds": [
+        "subject-pronouns",
+        "be-present",
+        "be-negative",
+        "be-questions",
+        "wh-what-where",
+        "capitalization-basic"
+      ],
+      "prerequisiteKnowledgeItemIds": [],
+      "content": {
+        "exercises": [
+          {
+            "id": "u1g01",
+            "type": "multiple-choice",
+            "question": "I ___ a student.",
+            "options": [
+              "am",
+              "is",
+              "are"
+            ],
+            "correctAnswer": "am",
+            "explanationVi": "I luôn đi với am."
+          },
+          {
+            "id": "u1g02",
+            "type": "multiple-choice",
+            "question": "She ___ from Vietnam.",
+            "options": [
+              "am",
+              "is",
+              "are"
+            ],
+            "correctAnswer": "is",
+            "explanationVi": "She đi với is."
+          },
+          {
+            "id": "u1g03",
+            "type": "fill-blank",
+            "question": "They ___ students.",
+            "acceptedAnswers": [
+              "are"
+            ],
+            "explanationVi": "They đi với are."
+          },
+          {
+            "id": "u1g04",
+            "type": "rewrite-negative",
+            "question": "Rewrite: He is a teacher.",
+            "acceptedAnswers": [
+              "He is not a teacher.",
+              "He isn't a teacher."
+            ],
+            "explanationVi": "Thêm not sau is; isn't là dạng rút gọn."
+          },
+          {
+            "id": "u1g05",
+            "type": "word-order",
+            "question": "Put in order: are / where / you / from",
+            "acceptedAnswers": [
+              "Where are you from?"
+            ],
+            "explanationVi": "Where đứng đầu, sau đó là are + chủ ngữ."
+          },
+          {
+            "id": "u1g06",
+            "type": "short-answer",
+            "question": "Are you a student? (Yes)",
+            "acceptedAnswers": [
+              "Yes, I am.",
+              "Yes, I am"
+            ],
+            "explanationVi": "Câu trả lời ngắn dùng am vì chủ ngữ là I."
+          }
+        ]
+      },
+      "status": "draft",
+      "position": 2
+    },
+    {
+      "_id": "A1-U01-L03",
+      "unitCode": "A1-U01",
+      "courseLevel": "A1",
+      "lessonType": "typing",
+      "title": "Typing: introduce yourself",
+      "objectives": [
+        "type-basic-personal-information-sentences"
+      ],
+      "knowledgeItemIds": [
+        "subject-pronouns",
+        "be-present",
+        "be-negative",
+        "be-questions",
+        "wh-what-where",
+        "personal-name",
+        "personal-country",
+        "personal-city",
+        "occupation-student",
+        "occupation-teacher",
+        "greeting-hello",
+        "greeting-goodbye",
+        "polite-thank-you"
+      ],
+      "prerequisiteKnowledgeItemIds": [],
+      "content": {
+        "normalization": {
+          "trim": true,
+          "collapseWhitespace": true,
+          "caseInsensitive": true,
+          "ignoreFinalPunctuation": false
+        },
+        "exercises": [
+          {
+            "id": "u1t01",
+            "promptVi": "Tên tôi là Anna.",
+            "targetEn": "My name is Anna.",
+            "acceptedAnswers": [
+              "My name is Anna."
+            ],
+            "knowledgeItemIds": [
+              "personal-name",
+              "be-present"
+            ],
+            "exposureLevel": "new"
+          },
+          {
+            "id": "u1t02",
+            "promptVi": "Tôi là học sinh/sinh viên.",
+            "targetEn": "I am a student.",
+            "acceptedAnswers": [
+              "I am a student.",
+              "I'm a student."
+            ],
+            "knowledgeItemIds": [
+              "subject-pronouns",
+              "be-present",
+              "occupation-student"
+            ],
+            "exposureLevel": "new"
+          },
+          {
+            "id": "u1t03",
+            "promptVi": "Tôi đến từ Việt Nam.",
+            "targetEn": "I am from Vietnam.",
+            "acceptedAnswers": [
+              "I am from Vietnam.",
+              "I'm from Vietnam."
+            ],
+            "knowledgeItemIds": [
+              "subject-pronouns",
+              "be-present",
+              "personal-country"
+            ],
+            "exposureLevel": "new"
+          },
+          {
+            "id": "u1t04",
+            "promptVi": "Cô ấy là giáo viên.",
+            "targetEn": "She is a teacher.",
+            "acceptedAnswers": [
+              "She is a teacher.",
+              "She's a teacher."
+            ],
+            "knowledgeItemIds": [
+              "subject-pronouns",
+              "be-present",
+              "occupation-teacher"
+            ],
+            "exposureLevel": "new"
+          },
+          {
+            "id": "u1t05",
+            "promptVi": "Anh ấy không đến từ Nhật Bản.",
+            "targetEn": "He is not from Japan.",
+            "acceptedAnswers": [
+              "He is not from Japan.",
+              "He isn't from Japan."
+            ],
+            "knowledgeItemIds": [
+              "subject-pronouns",
+              "be-negative"
+            ],
+            "exposureLevel": "new"
+          },
+          {
+            "id": "u1t06",
+            "promptVi": "Tên bạn là gì?",
+            "targetEn": "What is your name?",
+            "acceptedAnswers": [
+              "What is your name?",
+              "What's your name?"
+            ],
+            "knowledgeItemIds": [
+              "wh-what-where",
+              "be-questions",
+              "personal-name"
+            ],
+            "exposureLevel": "new"
+          },
+          {
+            "id": "u1t07",
+            "promptVi": "Bạn đến từ đâu?",
+            "targetEn": "Where are you from?",
+            "acceptedAnswers": [
+              "Where are you from?"
+            ],
+            "knowledgeItemIds": [
+              "wh-what-where",
+              "be-questions",
+              "personal-country"
+            ],
+            "exposureLevel": "new"
+          },
+          {
+            "id": "u1t08",
+            "promptVi": "Bạn là học sinh/sinh viên à?",
+            "targetEn": "Are you a student?",
+            "acceptedAnswers": [
+              "Are you a student?"
+            ],
+            "knowledgeItemIds": [
+              "be-questions",
+              "occupation-student"
+            ],
+            "exposureLevel": "new"
+          },
+          {
+            "id": "u1t09",
+            "promptVi": "Không, tôi không phải là giáo viên.",
+            "targetEn": "No, I am not a teacher.",
+            "acceptedAnswers": [
+              "No, I am not a teacher.",
+              "No, I'm not a teacher."
+            ],
+            "knowledgeItemIds": [
+              "be-negative",
+              "be-questions",
+              "occupation-teacher"
+            ],
+            "exposureLevel": "new"
+          },
+          {
+            "id": "u1t10",
+            "promptVi": "Tôi sống ở Hà Nội.",
+            "targetEn": "I live in Hanoi.",
+            "acceptedAnswers": [
+              "I live in Hanoi."
+            ],
+            "knowledgeItemIds": [
+              "personal-city"
+            ],
+            "exposureLevel": "supported",
+            "noteVi": "Cụm được hỗ trợ; không kiểm tra cách chia hiện tại đơn ở U1."
+          },
+          {
+            "id": "u1t11",
+            "promptVi": "Tôi nói tiếng Việt.",
+            "targetEn": "I speak Vietnamese.",
+            "acceptedAnswers": [
+              "I speak Vietnamese."
+            ],
+            "knowledgeItemIds": [
+              "personal-language"
+            ],
+            "exposureLevel": "supported",
+            "noteVi": "Cụm được hỗ trợ; không kiểm tra hiện tại đơn với động từ thường."
+          },
+          {
+            "id": "u1t12",
+            "promptVi": "Xin chào, tôi là Anna.",
+            "targetEn": "Hello, I am Anna.",
+            "acceptedAnswers": [
+              "Hello, I am Anna.",
+              "Hello, I'm Anna."
+            ],
+            "knowledgeItemIds": [
+              "greeting-hello",
+              "subject-pronouns",
+              "be-present"
+            ],
+            "exposureLevel": "new"
+          },
+          {
+            "id": "u1t13",
+            "promptVi": "Cảm ơn bạn.",
+            "targetEn": "Thank you.",
+            "acceptedAnswers": [
+              "Thank you.",
+              "Thanks."
+            ],
+            "knowledgeItemIds": [
+              "polite-thank-you"
+            ],
+            "exposureLevel": "new"
+          },
+          {
+            "id": "u1t14",
+            "promptVi": "Tạm biệt, Tom.",
+            "targetEn": "Goodbye, Tom.",
+            "acceptedAnswers": [
+              "Goodbye, Tom.",
+              "Bye, Tom."
+            ],
+            "knowledgeItemIds": [
+              "greeting-goodbye"
+            ],
+            "exposureLevel": "new"
+          },
+          {
+            "id": "u1t15",
+            "promptVi": "Cô ấy đến từ Việt Nam à?",
+            "targetEn": "Is she from Vietnam?",
+            "acceptedAnswers": [
+              "Is she from Vietnam?"
+            ],
+            "knowledgeItemIds": [
+              "be-questions",
+              "subject-pronouns",
+              "personal-country"
+            ],
+            "exposureLevel": "new"
+          }
+        ]
+      },
+      "status": "draft",
+      "position": 3
+    },
+    {
+      "_id": "A1-U01-L04",
+      "unitCode": "A1-U01",
+      "courseLevel": "A1",
+      "lessonType": "reading",
+      "title": "Reading: a short personal profile",
+      "objectives": [
+        "find-personal-information-in-a-short-profile",
+        "understand-simple-be-sentences"
+      ],
+      "knowledgeItemIds": [
+        "subject-pronouns",
+        "be-present",
+        "be-negative",
+        "be-questions",
+        "wh-what-where",
+        "personal-name",
+        "personal-first-name",
+        "personal-last-name",
+        "personal-country",
+        "personal-city",
+        "personal-language",
+        "occupation-student",
+        "occupation-teacher"
+      ],
+      "prerequisiteKnowledgeItemIds": [],
+      "content": {
+        "readingPassageId": "A1-U01-R01"
+      },
+      "status": "draft",
+      "position": 4
+    },
+    {
+      "_id": "A1-U01-L05",
+      "unitCode": "A1-U01",
+      "courseLevel": "A1",
+      "lessonType": "review",
+      "title": "Unit 1 integrated review",
+      "objectives": [
+        "use-greetings-and-personal-information-in-a-new-context"
+      ],
+      "knowledgeItemIds": [
+        "subject-pronouns",
+        "be-present",
+        "be-negative",
+        "be-questions",
+        "wh-what-where",
+        "capitalization-basic",
+        "personal-name",
+        "personal-country",
+        "personal-city",
+        "occupation-student",
+        "occupation-teacher"
+      ],
+      "prerequisiteKnowledgeItemIds": [],
+      "content": {
+        "exercises": [
+          {
+            "id": "u1rev01",
+            "type": "multiple-choice",
+            "question": "Choose the correct sentence.",
+            "options": [
+              "I am from Vietnam.",
+              "I is from Vietnam.",
+              "I are from Vietnam."
+            ],
+            "correctAnswer": "I am from Vietnam.",
+            "explanationVi": "I đi với am."
+          },
+          {
+            "id": "u1rev02",
+            "type": "multiple-choice",
+            "question": "Choose the correct question.",
+            "options": [
+              "Where are you from?",
+              "Where you are from?",
+              "Where from you are?"
+            ],
+            "correctAnswer": "Where are you from?",
+            "explanationVi": "Câu hỏi trực tiếp: từ hỏi + be + chủ ngữ."
+          },
+          {
+            "id": "u1rev03",
+            "type": "fill-blank",
+            "question": "My name ___ Minh.",
+            "acceptedAnswers": [
+              "is"
+            ],
+            "explanationVi": "My name là chủ ngữ số ít nên dùng is."
+          },
+          {
+            "id": "u1rev04",
+            "type": "rewrite-negative",
+            "question": "Make this sentence negative: She is a student.",
+            "acceptedAnswers": [
+              "She is not a student.",
+              "She isn't a student."
+            ],
+            "explanationVi": "Thêm not sau is."
+          }
+        ]
+      },
+      "status": "draft",
+      "position": 5
+    }
+  ],
+  "readingPassages": [
+    {
+      "_id": "A1-U01-R01",
+      "unitCode": "A1-U01",
+      "lessonId": "A1-U01-L04",
+      "title": "Anna's profile",
+      "genre": "personal-profile",
+      "textEn": "Hello! My name is Anna Brown. I am from the UK, and I live in London. I am a student. My friend Tom is from Vietnam. He is a teacher.",
+      "translationVi": "Xin chào! Tên tôi là Anna Brown. Tôi đến từ Vương quốc Anh và tôi sống ở London. Tôi là học sinh/sinh viên. Bạn tôi, Tom, đến từ Việt Nam. Anh ấy là giáo viên.",
+      "knowledgeItemIds": [
+        "greeting-hello",
+        "personal-name",
+        "personal-first-name",
+        "personal-last-name",
+        "personal-country",
+        "personal-city",
+        "occupation-student",
+        "occupation-teacher",
+        "subject-pronouns",
+        "be-present"
+      ],
+      "exposureLevels": {
+        "greeting-hello": "review",
+        "personal-name": "new",
+        "personal-first-name": "new",
+        "personal-last-name": "new",
+        "personal-country": "new",
+        "personal-city": "supported",
+        "occupation-student": "new",
+        "occupation-teacher": "new",
+        "subject-pronouns": "new",
+        "be-present": "new"
+      },
+      "glossary": [
+        {
+          "term": "the UK",
+          "meaningVi": "Vương quốc Anh",
+          "exposureLevel": "supported"
+        },
+        {
+          "term": "London",
+          "meaningVi": "Luân Đôn",
+          "exposureLevel": "supported"
+        },
+        {
+          "term": "friend",
+          "meaningVi": "bạn bè",
+          "exposureLevel": "supported"
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "u1r01",
+          "type": "multiple-choice",
+          "question": "What is her first name?",
+          "options": [
+            "Anna",
+            "Brown",
+            "Tom"
+          ],
+          "correctAnswer": "Anna",
+          "explanationVi": "Anna là tên riêng; Brown là họ."
+        },
+        {
+          "id": "u1r02",
+          "type": "multiple-choice",
+          "question": "Where is Anna from?",
+          "options": [
+            "Vietnam",
+            "The UK",
+            "Japan"
+          ],
+          "correctAnswer": "The UK",
+          "explanationVi": "Bài đọc ghi 'I am from the UK'."
+        },
+        {
+          "id": "u1r03",
+          "type": "multiple-choice",
+          "question": "Where does Anna live?",
+          "options": [
+            "London",
+            "Hanoi",
+            "Tokyo"
+          ],
+          "correctAnswer": "London",
+          "explanationVi": "Thông tin được nêu trực tiếp trong bài; câu này có hỗ trợ và không kiểm tra hiện tại đơn."
+        },
+        {
+          "id": "u1r04",
+          "type": "true-false",
+          "question": "Anna is a teacher.",
+          "correctAnswer": false,
+          "explanationVi": "Anna là a student."
+        },
+        {
+          "id": "u1r05",
+          "type": "multiple-choice",
+          "question": "Where is Tom from?",
+          "options": [
+            "The UK",
+            "Vietnam",
+            "London"
+          ],
+          "correctAnswer": "Vietnam",
+          "explanationVi": "Bài đọc ghi Tom is from Vietnam."
+        }
+      ],
+      "translationTasks": [
+        {
+          "id": "u1tr01",
+          "textEn": "I am a student.",
+          "acceptedTranslations": [
+            "Tôi là học sinh.",
+            "Tôi là sinh viên."
+          ],
+          "coreMeaningVi": "Người nói tự giới thiệu mình là người đang học.",
+          "grading": "accept-natural-equivalents"
+        },
+        {
+          "id": "u1tr02",
+          "textEn": "My friend Tom is from Vietnam.",
+          "acceptedTranslations": [
+            "Bạn tôi là Tom, anh ấy đến từ Việt Nam.",
+            "Người bạn Tom của tôi đến từ Việt Nam."
+          ],
+          "coreMeaningVi": "Tom là bạn của người nói và Tom đến từ Việt Nam.",
+          "grading": "accept-natural-equivalents"
+        }
+      ],
+      "status": "draft"
+    }
+  ],
+  "assessments": [
+    {
+      "_id": "A1-U01-ASSESS-01",
+      "unitCode": "A1-U01",
+      "title": "Can you introduce yourself?",
+      "type": "guided-production",
+      "knowledgeItemIds": [
+        "subject-pronouns",
+        "be-present",
+        "be-negative",
+        "be-questions",
+        "wh-what-where",
+        "personal-name",
+        "personal-country",
+        "personal-city",
+        "occupation-student"
+      ],
+      "promptVi": "Hoàn thành phần giới thiệu bằng thông tin thật của bạn.",
+      "templateEn": [
+        "Hello! My name is ____.",
+        "I am from ____.",
+        "I live in ____.",
+        "I am a student. / I am a teacher."
+      ],
+      "rubric": [
+        {
+          "criterion": "Dùng chủ ngữ và be phù hợp",
+          "weight": 40
+        },
+        {
+          "criterion": "Cung cấp thông tin cá nhân dễ hiểu",
+          "weight": 40
+        },
+        {
+          "criterion": "Viết hoa và dấu câu cơ bản",
+          "weight": 20
+        }
+      ],
+      "gradingNoteVi": "Chấp nhận câu trả lời cá nhân tự nhiên và dạng rút gọn. Không ép người học dùng nghề nghiệp không đúng với bản thân.",
+      "status": "draft"
+    }
+  ]
+}

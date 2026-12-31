@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "course": {
     "title": "Tiếng Anh A1",
     "level": "A1",
@@ -7,108 +7,750 @@
     "position": 0,
     "status": "published"
   },
-  "unit": {
-    "title": "Chào hỏi và giới thiệu bản thân",
-    "description": "Luyện giới thiệu tên, quê quán, ngôn ngữ và thông tin cá nhân cơ bản.",
-    "position": 0,
-    "status": "published"
-  },
-  "lesson": {
-    "title": "Gõ câu: Chào hỏi và giới thiệu",
-    "description": "Nghe câu tiếng Anh, xem nghĩa hoặc ẩn nghĩa, rồi gõ lại theo độ khó đã chọn.",
-    "position": 0,
-    "status": "published"
-  },
-  "sentences": [
+  "units": [
     {
-      "textEn": "Hello, my name is Anna.",
-      "translationVi": "Xin chào, tôi tên là Anna.",
-      "chunksEn": ["Hello,", "my name is", "Anna."],
-      "position": 0
+      "title": "Chào hỏi và giới thiệu bản thân",
+      "description": "Chào hỏi, giới thiệu tên, quê quán, ngôn ngữ và thông tin cá nhân.",
+      "position": 0,
+      "status": "published",
+      "lessons": [
+        {
+          "title": "Chào hỏi trong ngày",
+          "description": "Dùng lời chào, lời cảm ơn và lời tạm biệt trong tình huống quen thuộc.",
+          "position": 1,
+          "status": "published",
+          "sentences": [
+            ["Good morning, Ms. Lee.", "Chào buổi sáng, cô Lee."],
+            ["Hello, I am Mai.", "Xin chào, tôi là Mai."],
+            ["Hi, Ben. How are you?", "Chào Ben. Bạn khỏe không?"],
+            ["I am fine, thank you.", "Tôi khỏe, cảm ơn bạn."],
+            ["Please come in.", "Mời bạn vào."],
+            ["Thank you for your help.", "Cảm ơn bạn đã giúp đỡ."],
+            ["I am sorry I am late.", "Xin lỗi, tôi đến muộn."],
+            ["Good evening, everyone.", "Chào buổi tối mọi người."],
+            ["See you at school tomorrow.", "Hẹn gặp bạn ở trường vào ngày mai."],
+            ["Have a nice day, Anna.", "Chúc Anna một ngày vui vẻ."]
+          ]
+        },
+        {
+          "title": "Tên, quê quán và ngôn ngữ",
+          "description": "Hỏi và trả lời những thông tin cơ bản về bản thân.",
+          "position": 2,
+          "status": "published",
+          "sentences": [
+            ["What is your first name?", "Tên của bạn là gì?"],
+            ["My last name is Tran.", "Họ của tôi là Trần."],
+            ["I am from Da Nang.", "Tôi đến từ Đà Nẵng."],
+            ["Where is your friend from?", "Bạn của bạn đến từ đâu?"],
+            ["She is from Japan.", "Cô ấy đến từ Nhật Bản."],
+            ["I speak Vietnamese and English.", "Tôi nói tiếng Việt và tiếng Anh."],
+            ["What language do you speak?", "Bạn nói ngôn ngữ nào?"],
+            ["He is a new student.", "Cậu ấy là học sinh mới."],
+            ["We are classmates.", "Chúng tôi là bạn cùng lớp."],
+            ["They are from a small town.", "Họ đến từ một thị trấn nhỏ."]
+          ]
+        },
+        {
+          "title": "Hồ sơ cá nhân đơn giản",
+          "description": "Đọc và nói về tên, nơi ở, công việc và thông tin liên hệ.",
+          "position": 3,
+          "status": "published",
+          "sentences": [
+            ["My name is Linh Nguyen.", "Tên tôi là Linh Nguyễn."],
+            ["I live in a quiet city.", "Tôi sống ở một thành phố yên tĩnh."],
+            ["I am twenty years old.", "Tôi hai mươi tuổi."],
+            ["My sister is a nurse.", "Chị gái tôi là y tá."],
+            ["This is my friend, David.", "Đây là bạn của tôi, David."],
+            ["He is a teacher at our school.", "Anh ấy là giáo viên ở trường chúng tôi."],
+            ["Her phone number is on the card.", "Số điện thoại của cô ấy ở trên tấm thẻ."],
+            ["My email address is easy to read.", "Địa chỉ email của tôi rất dễ đọc."],
+            ["Are you a student in this class?", "Bạn có phải là học sinh trong lớp này không?"],
+            ["Yes, I am a student here.", "Đúng vậy, tôi là học sinh ở đây."]
+          ]
+        }
+      ]
     },
     {
-      "textEn": "I am from Vietnam.",
-      "translationVi": "Tôi đến từ Việt Nam.",
-      "chunksEn": ["I am", "from Vietnam."],
-      "position": 1
+      "title": "Số, giờ và lớp học",
+      "description": "Dùng số, hỏi giờ và hiểu các chỉ dẫn quen thuộc trong lớp.",
+      "position": 1,
+      "status": "published",
+      "lessons": [
+        {
+          "title": "Tuổi và thông tin liên hệ",
+          "description": "Hỏi tuổi, số điện thoại và ghi lại thông tin cá nhân.",
+          "position": 0,
+          "status": "published",
+          "sentences": [
+            ["I am eighteen years old.", "Tôi mười tám tuổi."],
+            ["How old is your brother?", "Em trai bạn bao nhiêu tuổi?"],
+            ["He is twelve years old.", "Em ấy mười hai tuổi."],
+            ["My room number is fourteen.", "Số phòng của tôi là mười bốn."],
+            ["Please write your phone number here.", "Vui lòng viết số điện thoại của bạn ở đây."],
+            ["Her number ends with six.", "Số của cô ấy kết thúc bằng số sáu."],
+            ["There are twenty students in the room.", "Có hai mươi học sinh trong phòng."],
+            ["I have one pencil and two pens.", "Tôi có một bút chì và hai cây bút."],
+            ["The bus leaves at nine.", "Xe buýt khởi hành lúc chín giờ."],
+            ["Our class has fifteen new books.", "Lớp chúng tôi có mười lăm quyển sách mới."]
+          ]
+        },
+        {
+          "title": "Giờ giấc và lịch học",
+          "description": "Nói giờ, ngày trong tuần và thời gian bắt đầu lớp học.",
+          "position": 1,
+          "status": "published",
+          "sentences": [
+            ["What time is it now?", "Bây giờ là mấy giờ?"],
+            ["It is half past seven.", "Bây giờ là bảy giờ rưỡi."],
+            ["Our English class starts at eight.", "Lớp tiếng Anh của chúng tôi bắt đầu lúc tám giờ."],
+            ["I study English on Monday and Thursday.", "Tôi học tiếng Anh vào thứ Hai và thứ Năm."],
+            ["The library closes at five o'clock.", "Thư viện đóng cửa lúc năm giờ."],
+            ["My appointment is on Friday morning.", "Lịch hẹn của tôi là vào sáng thứ Sáu."],
+            ["We have a short break at ten.", "Chúng tôi nghỉ giải lao ngắn lúc mười giờ."],
+            ["Today is the third of May.", "Hôm nay là ngày mùng ba tháng Năm."],
+            ["The meeting is at a quarter to six.", "Cuộc họp diễn ra lúc sáu giờ kém mười lăm."],
+            ["I go home after the lesson.", "Tôi về nhà sau buổi học."]
+          ]
+        },
+        {
+          "title": "Đồ dùng và chỉ dẫn trong lớp",
+          "description": "Gọi tên đồ dùng học tập và làm theo hướng dẫn ngắn.",
+          "position": 2,
+          "status": "published",
+          "sentences": [
+            ["Open your book to page ten.", "Mở sách đến trang mười."],
+            ["Please listen to the short recording.", "Hãy nghe đoạn ghi âm ngắn."],
+            ["Can you repeat the question, please?", "Bạn có thể nhắc lại câu hỏi được không?"],
+            ["Put your pencil on the desk.", "Đặt bút chì lên bàn."],
+            ["The teacher writes a word on the board.", "Giáo viên viết một từ lên bảng."],
+            ["Do not close your notebook yet.", "Đừng đóng vở của bạn vội."],
+            ["Work with the person next to you.", "Hãy làm việc với người bên cạnh bạn."],
+            ["Please spell your name slowly.", "Vui lòng đánh vần tên của bạn thật chậm."],
+            ["I do not understand this instruction.", "Tôi không hiểu chỉ dẫn này."],
+            ["We read the dialogue together.", "Chúng tôi cùng đọc đoạn hội thoại."]
+          ]
+        }
+      ]
     },
     {
-      "textEn": "I am a student.",
-      "translationVi": "Tôi là học sinh.",
-      "chunksEn": ["I am", "a student."],
-      "position": 2
+      "title": "Gia đình và bạn bè",
+      "description": "Nói về các thành viên gia đình, bạn bè và đặc điểm đơn giản.",
+      "position": 2,
+      "status": "published",
+      "lessons": [
+        {
+          "title": "Các thành viên trong gia đình",
+          "description": "Gọi tên người thân và nói về quan hệ trong gia đình.",
+          "position": 0,
+          "status": "published",
+          "sentences": [
+            ["This is my mother, Hoa.", "Đây là mẹ tôi, Hoa."],
+            ["My father works at a bank.", "Bố tôi làm việc ở một ngân hàng."],
+            ["I have one older sister.", "Tôi có một chị gái."],
+            ["His parents live near the station.", "Bố mẹ anh ấy sống gần nhà ga."],
+            ["Our grandmother makes good soup.", "Bà của chúng tôi nấu món súp ngon."],
+            ["Their baby is six months old.", "Em bé của họ được sáu tháng tuổi."],
+            ["My uncle has a small garden.", "Chú tôi có một khu vườn nhỏ."],
+            ["Her cousin is in my class.", "Anh họ của cô ấy học cùng lớp tôi."],
+            ["We visit our grandparents on Sunday.", "Chúng tôi thăm ông bà vào Chủ nhật."],
+            ["My family has four people.", "Gia đình tôi có bốn người."]
+          ]
+        },
+        {
+          "title": "Tuổi và sở hữu",
+          "description": "Dùng tính từ sở hữu và hỏi về tuổi của người thân.",
+          "position": 1,
+          "status": "published",
+          "sentences": [
+            ["My brother is fifteen years old.", "Em trai tôi mười lăm tuổi."],
+            ["What is your sister's name?", "Tên chị gái bạn là gì?"],
+            ["Her name is Thu.", "Tên chị ấy là Thu."],
+            ["This is Nam's school bag.", "Đây là cặp sách của Nam."],
+            ["Our parents are at home today.", "Hôm nay bố mẹ chúng tôi ở nhà."],
+            ["Their daughter is a university student.", "Con gái của họ là sinh viên đại học."],
+            ["His wife is from Hue.", "Vợ anh ấy đến từ Huế."],
+            ["The children are with their father.", "Bọn trẻ đang ở cùng bố."],
+            ["My aunt has two sons.", "Cô tôi có hai con trai."],
+            ["How old are your grandparents?", "Ông bà của bạn bao nhiêu tuổi?"]
+          ]
+        },
+        {
+          "title": "Mô tả bạn bè",
+          "description": "Dùng tính từ cơ bản để giới thiệu và mô tả người quen.",
+          "position": 2,
+          "status": "published",
+          "sentences": [
+            ["My best friend is very kind.", "Bạn thân nhất của tôi rất tốt bụng."],
+            ["He has short black hair.", "Cậu ấy có mái tóc đen ngắn."],
+            ["Her new teacher is friendly.", "Giáo viên mới của cô ấy rất thân thiện."],
+            ["We are good friends from school.", "Chúng tôi là bạn tốt từ thời đi học."],
+            ["That quiet boy is my cousin.", "Cậu bé ít nói kia là anh họ của tôi."],
+            ["My friends are funny and helpful.", "Bạn bè của tôi vui tính và hay giúp đỡ."],
+            ["Anna is tall, but her sister is short.", "Anna cao, nhưng em gái cô ấy thấp."],
+            ["His grandfather is old but active.", "Ông của anh ấy đã lớn tuổi nhưng vẫn năng động."],
+            ["I have a small photo of my family.", "Tôi có một bức ảnh nhỏ của gia đình mình."],
+            ["Who is the woman in this picture?", "Người phụ nữ trong bức ảnh này là ai?"]
+          ]
+        }
+      ]
     },
     {
-      "textEn": "My name is Minh.",
-      "translationVi": "Tên tôi là Minh.",
-      "chunksEn": ["My name is", "Minh."],
-      "position": 3
+      "title": "Đồ vật và màu sắc",
+      "description": "Mô tả đồ vật quen thuộc bằng màu sắc, kích thước và vị trí.",
+      "position": 3,
+      "status": "published",
+      "lessons": [
+        {
+          "title": "Đồ vật quanh em",
+          "description": "Gọi tên và xác định đồ vật số ít, số nhiều.",
+          "position": 0,
+          "status": "published",
+          "sentences": [
+            ["This is my new phone.", "Đây là điện thoại mới của tôi."],
+            ["That chair is next to the window.", "Cái ghế kia ở cạnh cửa sổ."],
+            ["These books are for our class.", "Những quyển sách này dành cho lớp chúng tôi."],
+            ["Those keys are on the table.", "Những chiếc chìa khóa kia ở trên bàn."],
+            ["Is this your blue bag?", "Đây có phải là chiếc túi màu xanh của bạn không?"],
+            ["No, it is my brother's bag.", "Không, đó là túi của em trai tôi."],
+            ["There are three cups in the box.", "Có ba chiếc cốc trong hộp."],
+            ["The door is open now.", "Cánh cửa hiện đang mở."],
+            ["I need a clean glass, please.", "Làm ơn cho tôi một chiếc cốc sạch."],
+            ["These small boxes are very light.", "Những chiếc hộp nhỏ này rất nhẹ."]
+          ]
+        },
+        {
+          "title": "Màu sắc và kích thước",
+          "description": "Ghép màu sắc, kích thước với danh từ quen thuộc.",
+          "position": 1,
+          "status": "published",
+          "sentences": [
+            ["My red umbrella is by the door.", "Chiếc ô màu đỏ của tôi ở cạnh cửa."],
+            ["She has a large green suitcase.", "Cô ấy có một chiếc va-li lớn màu xanh lá."],
+            ["The small white cup is clean.", "Chiếc cốc nhỏ màu trắng sạch sẽ."],
+            ["His shoes are black and brown.", "Giày của anh ấy có màu đen và nâu."],
+            ["I like your yellow hat.", "Tôi thích chiếc mũ màu vàng của bạn."],
+            ["The new blue chairs are comfortable.", "Những chiếc ghế xanh mới rất thoải mái."],
+            ["This old camera is very heavy.", "Chiếc máy ảnh cũ này rất nặng."],
+            ["The shop has two long tables.", "Cửa hàng có hai chiếc bàn dài."],
+            ["Are those gray gloves yours?", "Đôi găng tay màu xám kia là của bạn à?"],
+            ["My favorite notebook is purple.", "Quyển vở yêu thích của tôi có màu tím."]
+          ]
+        },
+        {
+          "title": "Vị trí của đồ vật",
+          "description": "Hỏi và nói đồ vật ở trong, trên, dưới hoặc cạnh nơi nào.",
+          "position": 2,
+          "status": "published",
+          "sentences": [
+            ["Where is the house key?", "Chìa khóa nhà ở đâu?"],
+            ["It is under the newspaper.", "Nó ở dưới tờ báo."],
+            ["Your glasses are on the desk.", "Kính của bạn ở trên bàn làm việc."],
+            ["The ball is behind the sofa.", "Quả bóng ở phía sau ghế sô-pha."],
+            ["A small clock is above the door.", "Một chiếc đồng hồ nhỏ ở phía trên cửa."],
+            ["The shoes are in front of the bed.", "Đôi giày ở phía trước giường."],
+            ["My wallet is inside the brown bag.", "Ví của tôi ở bên trong chiếc túi màu nâu."],
+            ["There is a lamp beside the chair.", "Có một chiếc đèn bên cạnh ghế."],
+            ["Are the photos in this drawer?", "Những bức ảnh có ở trong ngăn kéo này không?"],
+            ["Put the clean plates on the shelf.", "Đặt những chiếc đĩa sạch lên kệ."]
+          ]
+        }
+      ]
     },
     {
-      "textEn": "I live in Hanoi.",
-      "translationVi": "Tôi sống ở Hà Nội.",
-      "chunksEn": ["I live", "in Hanoi."],
-      "position": 4
+      "title": "Nhà cửa và nơi ở",
+      "description": "Mô tả căn nhà, các phòng và đồ đạc bên trong.",
+      "position": 4,
+      "status": "published",
+      "lessons": [
+        {
+          "title": "Các phòng trong nhà",
+          "description": "Gọi tên nơi ở và các phòng thường gặp.",
+          "position": 0,
+          "status": "published",
+          "sentences": [
+            ["We live in a small apartment.", "Chúng tôi sống trong một căn hộ nhỏ."],
+            ["The kitchen is next to the living room.", "Nhà bếp ở cạnh phòng khách."],
+            ["There is a bathroom upstairs.", "Có một phòng tắm ở trên lầu."],
+            ["My bedroom has one large window.", "Phòng ngủ của tôi có một cửa sổ lớn."],
+            ["Their house is near the river.", "Nhà của họ ở gần con sông."],
+            ["The children play in the garden.", "Bọn trẻ chơi trong vườn."],
+            ["Our dining room is very bright.", "Phòng ăn của chúng tôi rất sáng sủa."],
+            ["There are two bedrooms in the house.", "Có hai phòng ngủ trong căn nhà."],
+            ["My parents have a quiet study.", "Bố mẹ tôi có một phòng làm việc yên tĩnh."],
+            ["The front door is next to the garage.", "Cửa trước ở cạnh nhà để xe."]
+          ]
+        },
+        {
+          "title": "Đồ đạc và vị trí trong phòng",
+          "description": "Mô tả đồ nội thất và vị trí của chúng.",
+          "position": 1,
+          "status": "published",
+          "sentences": [
+            ["There is a sofa in the living room.", "Có một chiếc ghế sô-pha trong phòng khách."],
+            ["There are two lamps beside the bed.", "Có hai chiếc đèn bên cạnh giường."],
+            ["The desk is between the window and the door.", "Bàn làm việc nằm giữa cửa sổ và cánh cửa."],
+            ["There is a mirror above the sink.", "Có một chiếc gương phía trên bồn rửa."],
+            ["Some books are on the shelf.", "Một vài quyển sách ở trên kệ."],
+            ["There are not any chairs in the kitchen.", "Không có chiếc ghế nào trong nhà bếp."],
+            ["The wardrobe is opposite the bed.", "Tủ quần áo ở đối diện giường."],
+            ["A small rug is under the coffee table.", "Một tấm thảm nhỏ ở dưới bàn uống cà phê."],
+            ["Is there a shower in this bathroom?", "Có vòi sen trong phòng tắm này không?"],
+            ["Yes, there is one next to the bath.", "Có, có một vòi ở cạnh bồn tắm."]
+          ]
+        },
+        {
+          "title": "Giới thiệu nơi ở",
+          "description": "Nói về căn nhà, người sống cùng và tiện nghi cơ bản.",
+          "position": 2,
+          "status": "published",
+          "sentences": [
+            ["My home is small but comfortable.", "Nhà tôi nhỏ nhưng thoải mái."],
+            ["I share a room with my sister.", "Tôi ở chung phòng với chị gái."],
+            ["There is a balcony with two plants.", "Có một ban công với hai chậu cây."],
+            ["Our building has a lift and a small shop.", "Tòa nhà của chúng tôi có thang máy và một cửa hàng nhỏ."],
+            ["The supermarket is across from our apartment.", "Siêu thị nằm đối diện căn hộ của chúng tôi."],
+            ["We have a table for four people.", "Chúng tôi có một chiếc bàn dành cho bốn người."],
+            ["There are some family photos in the hall.", "Có vài bức ảnh gia đình ở hành lang."],
+            ["My neighbors are friendly and quiet.", "Hàng xóm của tôi thân thiện và yên tĩnh."],
+            ["The bathroom is clean and bright.", "Phòng tắm sạch sẽ và sáng sủa."],
+            ["I like sitting by the open window.", "Tôi thích ngồi bên cửa sổ đang mở."]
+          ]
+        }
+      ]
     },
     {
-      "textEn": "She is my friend.",
-      "translationVi": "Cô ấy là bạn của tôi.",
-      "chunksEn": ["She is", "my friend."],
-      "position": 5
+      "title": "Thói quen hằng ngày",
+      "description": "Nói về giờ giấc, hoạt động thường ngày và lịch sinh hoạt.",
+      "position": 5,
+      "status": "published",
+      "lessons": [
+        {
+          "title": "Buổi sáng của tôi",
+          "description": "Dùng hiện tại đơn để kể những hoạt động buổi sáng.",
+          "position": 0,
+          "status": "published",
+          "sentences": [
+            ["I get up at six every morning.", "Tôi thức dậy lúc sáu giờ mỗi sáng."],
+            ["She takes a shower before breakfast.", "Cô ấy tắm trước bữa sáng."],
+            ["We eat bread and eggs at home.", "Chúng tôi ăn bánh mì và trứng ở nhà."],
+            ["My father drinks coffee without sugar.", "Bố tôi uống cà phê không đường."],
+            ["He leaves home at half past seven.", "Anh ấy rời nhà lúc bảy giờ rưỡi."],
+            ["I walk to the bus stop with my brother.", "Tôi đi bộ đến trạm xe buýt cùng em trai."],
+            ["The first bus arrives at eight.", "Chuyến xe buýt đầu tiên đến lúc tám giờ."],
+            ["Lan washes her face and brushes her teeth.", "Lan rửa mặt và đánh răng."],
+            ["They have breakfast before they go to work.", "Họ ăn sáng trước khi đi làm."],
+            ["I do not watch television in the morning.", "Tôi không xem ti-vi vào buổi sáng."]
+          ]
+        },
+        {
+          "title": "Học tập và công việc",
+          "description": "Nói về lịch học, nơi làm việc và các hoạt động trong ngày.",
+          "position": 1,
+          "status": "published",
+          "sentences": [
+            ["I study English after lunch.", "Tôi học tiếng Anh sau bữa trưa."],
+            ["My sister works in a busy office.", "Chị gái tôi làm việc trong một văn phòng bận rộn."],
+            ["He starts work at nine o'clock.", "Anh ấy bắt đầu làm việc lúc chín giờ."],
+            ["Our teacher gives us a short exercise.", "Giáo viên giao cho chúng tôi một bài tập ngắn."],
+            ["The students read together in the library.", "Các học sinh cùng đọc sách trong thư viện."],
+            ["Mai finishes her class at three.", "Mai kết thúc buổi học lúc ba giờ."],
+            ["We have lunch near the school.", "Chúng tôi ăn trưa gần trường học."],
+            ["My uncle travels to work by train.", "Chú tôi đi làm bằng tàu hỏa."],
+            ["Do you use a computer at work?", "Bạn có sử dụng máy tính ở chỗ làm không?"],
+            ["Yes, I use one every day.", "Có, tôi sử dụng máy tính mỗi ngày."]
+          ]
+        },
+        {
+          "title": "Buổi tối và tần suất",
+          "description": "Dùng trạng từ tần suất và thời gian để kể thói quen.",
+          "position": 2,
+          "status": "published",
+          "sentences": [
+            ["We usually have dinner at seven.", "Chúng tôi thường ăn tối lúc bảy giờ."],
+            ["He sometimes reads before bed.", "Đôi khi anh ấy đọc sách trước khi ngủ."],
+            ["My mother always calls her parents on Sunday.", "Mẹ tôi luôn gọi cho ông bà vào Chủ nhật."],
+            ["They often play chess after dinner.", "Họ thường chơi cờ sau bữa tối."],
+            ["I never drink coffee at night.", "Tôi không bao giờ uống cà phê vào buổi tối."],
+            ["Anna watches a film with her family.", "Anna xem phim cùng gia đình."],
+            ["Does your brother walk home from school?", "Em trai bạn có đi bộ về nhà từ trường không?"],
+            ["He does not go to bed late.", "Cậu ấy không đi ngủ muộn."],
+            ["We clean the kitchen together after dinner.", "Chúng tôi cùng dọn bếp sau bữa tối."],
+            ["What do you do in the evening?", "Bạn làm gì vào buổi tối?"]
+          ]
+        }
+      ]
     },
     {
-      "textEn": "He is a teacher.",
-      "translationVi": "Anh ấy là giáo viên.",
-      "chunksEn": ["He is", "a teacher."],
-      "position": 6
+      "title": "Đồ ăn và gọi món",
+      "description": "Nói về món ăn, đồ uống, sở thích và yêu cầu tại quán.",
+      "position": 6,
+      "status": "published",
+      "lessons": [
+        {
+          "title": "Món ăn và sở thích",
+          "description": "Nói về món ăn thường dùng và điều mình thích.",
+          "position": 0,
+          "status": "published",
+          "sentences": [
+            ["I like rice with fresh vegetables.", "Tôi thích cơm với rau tươi."],
+            ["She loves mangoes and sweet oranges.", "Cô ấy rất thích xoài và cam ngọt."],
+            ["My brother does not eat fish.", "Em trai tôi không ăn cá."],
+            ["We have soup and chicken for lunch.", "Chúng tôi ăn súp và thịt gà vào bữa trưa."],
+            ["He likes tea, but he prefers milk.", "Anh ấy thích trà, nhưng thích sữa hơn."],
+            ["Do you like spicy food?", "Bạn có thích đồ ăn cay không?"],
+            ["I often make eggs for breakfast.", "Tôi thường làm trứng cho bữa sáng."],
+            ["There are apples in the blue bowl.", "Có táo trong chiếc bát màu xanh."],
+            ["My favorite fruit is a banana.", "Loại trái cây yêu thích của tôi là chuối."],
+            ["They eat dinner together every evening.", "Họ ăn tối cùng nhau mỗi tối."]
+          ]
+        },
+        {
+          "title": "Đồ uống và số lượng",
+          "description": "Hỏi và nói về đồ uống, phần ăn và lượng đơn giản.",
+          "position": 1,
+          "status": "published",
+          "sentences": [
+            ["Can I have a glass of water?", "Cho tôi một cốc nước được không?"],
+            ["There is some milk in the fridge.", "Có một ít sữa trong tủ lạnh."],
+            ["We do not have any orange juice.", "Chúng tôi không có chút nước cam nào."],
+            ["Would you like some tea?", "Bạn có muốn uống một chút trà không?"],
+            ["She wants a cup of hot coffee.", "Cô ấy muốn một tách cà phê nóng."],
+            ["Please add a little sugar to my tea.", "Làm ơn cho một ít đường vào trà của tôi."],
+            ["I need two bottles of cold water.", "Tôi cần hai chai nước lạnh."],
+            ["There are some sandwiches on the plate.", "Có vài chiếc bánh mì kẹp trên đĩa."],
+            ["Is there any cheese in this sandwich?", "Có phô mai trong chiếc bánh mì này không?"],
+            ["No, but there is an egg inside.", "Không, nhưng có một quả trứng ở bên trong."]
+          ]
+        },
+        {
+          "title": "Hội thoại tại quán ăn",
+          "description": "Gọi món, hỏi lựa chọn và cảm ơn nhân viên phục vụ.",
+          "position": 2,
+          "status": "published",
+          "sentences": [
+            ["A table for two, please.", "Làm ơn cho một bàn dành cho hai người."],
+            ["Here is the menu for today.", "Đây là thực đơn hôm nay."],
+            ["I would like the vegetable soup.", "Tôi muốn món súp rau."],
+            ["Would you like rice with your chicken?", "Bạn có muốn ăn cơm cùng thịt gà không?"],
+            ["Yes, and a glass of lemonade, please.", "Có, và làm ơn cho một cốc nước chanh."],
+            ["Is this meal very spicy?", "Món này có cay lắm không?"],
+            ["No, it is mild and very popular.", "Không, món này ít cay và rất được ưa chuộng."],
+            ["Could we have the bill, please?", "Làm ơn cho chúng tôi xin hóa đơn."],
+            ["The food is delicious, thank you.", "Món ăn rất ngon, cảm ơn bạn."],
+            ["We pay at the counter near the door.", "Chúng tôi thanh toán ở quầy gần cửa."]
+          ]
+        }
+      ]
     },
     {
-      "textEn": "We are from Vietnam.",
-      "translationVi": "Chúng tôi đến từ Việt Nam.",
-      "chunksEn": ["We are", "from Vietnam."],
-      "position": 7
+      "title": "Địa điểm và đường đi",
+      "description": "Nhận biết địa điểm trong khu phố và hỏi đường đơn giản.",
+      "position": 7,
+      "status": "published",
+      "lessons": [
+        {
+          "title": "Địa điểm quanh khu phố",
+          "description": "Nói về các địa điểm quen thuộc và vị trí của chúng.",
+          "position": 0,
+          "status": "published",
+          "sentences": [
+            ["The post office is near the bank.", "Bưu điện ở gần ngân hàng."],
+            ["There is a small park behind the school.", "Có một công viên nhỏ phía sau trường học."],
+            ["My father buys bread at the bakery.", "Bố tôi mua bánh mì ở tiệm bánh."],
+            ["The bus stop is across from the supermarket.", "Trạm xe buýt nằm đối diện siêu thị."],
+            ["We meet at the train station at noon.", "Chúng tôi gặp nhau ở nhà ga vào buổi trưa."],
+            ["Is there a pharmacy on this street?", "Có hiệu thuốc nào trên con phố này không?"],
+            ["The hospital is next to the police station.", "Bệnh viện ở cạnh đồn cảnh sát."],
+            ["I get my books from the library.", "Tôi mượn sách ở thư viện."],
+            ["Their hotel is in the city center.", "Khách sạn của họ ở trung tâm thành phố."],
+            ["A café is between the bank and the shop.", "Một quán cà phê nằm giữa ngân hàng và cửa hàng."]
+          ]
+        },
+        {
+          "title": "Hỏi đường và chỉ hướng",
+          "description": "Dùng chỉ dẫn ngắn để tìm đường đến một địa điểm.",
+          "position": 1,
+          "status": "published",
+          "sentences": [
+            ["Excuse me, where is the museum?", "Xin lỗi, bảo tàng ở đâu?"],
+            ["Go straight along this road.", "Đi thẳng dọc theo con đường này."],
+            ["Turn left at the traffic lights.", "Rẽ trái ở chỗ đèn giao thông."],
+            ["The café is on your right.", "Quán cà phê ở bên phải bạn."],
+            ["Cross the bridge and walk for five minutes.", "Băng qua cây cầu và đi bộ năm phút."],
+            ["Do not cross the street here.", "Đừng băng qua đường ở đây."],
+            ["The station is opposite the old hotel.", "Nhà ga nằm đối diện khách sạn cũ."],
+            ["Can you show me the way on this map?", "Bạn có thể chỉ đường cho tôi trên bản đồ này không?"],
+            ["Take the second street on the left.", "Đi vào con phố thứ hai bên trái."],
+            ["It is not far from the bus stop.", "Nơi đó không xa trạm xe buýt."]
+          ]
+        },
+        {
+          "title": "Đi lại trong thành phố",
+          "description": "Hỏi cách di chuyển và nói về phương tiện quen thuộc.",
+          "position": 2,
+          "status": "published",
+          "sentences": [
+            ["We go to work by bus.", "Chúng tôi đi làm bằng xe buýt."],
+            ["My aunt rides her bicycle to the market.", "Cô tôi đạp xe đến chợ."],
+            ["Can I walk to the city museum?", "Tôi có thể đi bộ đến bảo tàng thành phố không?"],
+            ["You can take bus number twelve.", "Bạn có thể đi xe buýt số mười hai."],
+            ["The taxi is waiting outside the hotel.", "Taxi đang đợi bên ngoài khách sạn."],
+            ["How do I get to the sports center?", "Tôi đến trung tâm thể thao bằng cách nào?"],
+            ["Get off the bus at the next stop.", "Xuống xe buýt ở trạm tiếp theo."],
+            ["Our train leaves from platform four.", "Tàu của chúng tôi khởi hành từ sân ga số bốn."],
+            ["The driver turns right after the bridge.", "Tài xế rẽ phải sau cây cầu."],
+            ["We walk home because the weather is nice.", "Chúng tôi đi bộ về nhà vì thời tiết đẹp."]
+          ]
+        }
+      ]
     },
     {
-      "textEn": "They are my friends.",
-      "translationVi": "Họ là bạn của tôi.",
-      "chunksEn": ["They are", "my friends."],
-      "position": 8
+      "title": "Mua sắm và quần áo",
+      "description": "Hỏi giá, kích cỡ, màu sắc và chọn món đồ phù hợp.",
+      "position": 8,
+      "status": "published",
+      "lessons": [
+        {
+          "title": "Quần áo và màu sắc",
+          "description": "Gọi tên quần áo, màu sắc và kích cỡ cơ bản.",
+          "position": 0,
+          "status": "published",
+          "sentences": [
+            ["I need a warm jacket for winter.", "Tôi cần một chiếc áo khoác ấm cho mùa đông."],
+            ["She wears a white shirt to work.", "Cô ấy mặc áo sơ-mi trắng đi làm."],
+            ["These blue shoes are very comfortable.", "Đôi giày màu xanh này rất thoải mái."],
+            ["He has a black hat and a gray scarf.", "Anh ấy có một chiếc mũ đen và khăn quàng xám."],
+            ["This dress is too long for me.", "Chiếc váy này quá dài với tôi."],
+            ["Do you have this T-shirt in a smaller size?", "Bạn có chiếc áo phông này ở cỡ nhỏ hơn không?"],
+            ["My new trousers are dark green.", "Chiếc quần mới của tôi có màu xanh lá đậm."],
+            ["The red socks are on the top shelf.", "Đôi tất màu đỏ ở trên kệ cao nhất."],
+            ["I like the simple brown coat.", "Tôi thích chiếc áo khoác nâu đơn giản."],
+            ["Those gloves are too small for my hands.", "Đôi găng tay kia quá nhỏ so với tay tôi."]
+          ]
+        },
+        {
+          "title": "Giá cả và thanh toán",
+          "description": "Hỏi giá, số lượng và cách thanh toán tại cửa hàng.",
+          "position": 1,
+          "status": "published",
+          "sentences": [
+            ["How much is this blue shirt?", "Chiếc áo sơ-mi xanh này giá bao nhiêu?"],
+            ["It is twenty dollars today.", "Hôm nay nó có giá hai mươi đô-la."],
+            ["These apples are three dollars a bag.", "Những quả táo này giá ba đô-la một túi."],
+            ["Can I pay by card?", "Tôi có thể thanh toán bằng thẻ không?"],
+            ["The cash desk is beside the entrance.", "Quầy thanh toán ở cạnh lối vào."],
+            ["I have only ten dollars with me.", "Tôi chỉ mang theo mười đô-la."],
+            ["This price is good for two days.", "Mức giá này có hiệu lực trong hai ngày."],
+            ["Would you like a paper bag?", "Bạn có muốn lấy túi giấy không?"],
+            ["No, thank you. I have my own bag.", "Không, cảm ơn. Tôi có túi riêng rồi."],
+            ["The receipt is inside your shopping bag.", "Hóa đơn ở trong túi mua sắm của bạn."]
+          ]
+        },
+        {
+          "title": "Hội thoại ở cửa hàng",
+          "description": "Yêu cầu hỗ trợ, thử đồ và chọn món hàng.",
+          "position": 2,
+          "status": "published",
+          "sentences": [
+            ["Can I help you find anything?", "Tôi có thể giúp bạn tìm món gì không?"],
+            ["Yes, I am looking for a light sweater.", "Có, tôi đang tìm một chiếc áo len mỏng."],
+            ["This one comes in two colors.", "Mẫu này có hai màu."],
+            ["May I try it on?", "Tôi có thể mặc thử nó không?"],
+            ["The changing room is at the back.", "Phòng thử đồ ở phía sau."],
+            ["This size fits me very well.", "Cỡ này vừa với tôi."],
+            ["Do you have a cheaper pair of shoes?", "Bạn có đôi giày nào rẻ hơn không?"],
+            ["I would like these two notebooks, please.", "Làm ơn cho tôi hai quyển vở này."],
+            ["That is everything, thanks.", "Tôi lấy hết những món đó, cảm ơn."],
+            ["Keep the receipt in case you need it.", "Hãy giữ hóa đơn phòng khi bạn cần."]
+          ]
+        }
+      ]
     },
     {
-      "textEn": "Are you a student?",
-      "translationVi": "Bạn có phải là học sinh không?",
-      "chunksEn": ["Are you", "a student?"],
-      "position": 9
+      "title": "Sở thích và thời gian rảnh",
+      "description": "Hỏi và nói về hoạt động yêu thích, cuối tuần và lời mời.",
+      "position": 9,
+      "status": "published",
+      "lessons": [
+        {
+          "title": "Hoạt động yêu thích",
+          "description": "Nói về âm nhạc, thể thao, sách và hoạt động giải trí.",
+          "position": 0,
+          "status": "published",
+          "sentences": [
+            ["I like listening to music after work.", "Tôi thích nghe nhạc sau giờ làm."],
+            ["My brother plays football on Saturday.", "Em trai tôi chơi bóng đá vào thứ Bảy."],
+            ["She enjoys swimming in the morning.", "Cô ấy thích bơi vào buổi sáng."],
+            ["We watch a funny film together.", "Chúng tôi cùng xem một bộ phim hài."],
+            ["Do you read books in your free time?", "Bạn có đọc sách khi rảnh không?"],
+            ["He likes cooking with his friends.", "Anh ấy thích nấu ăn cùng bạn bè."],
+            ["Their favorite sport is basketball.", "Môn thể thao yêu thích của họ là bóng rổ."],
+            ["I do not enjoy loud music.", "Tôi không thích nhạc quá ồn."],
+            ["Lan loves taking photos of flowers.", "Lan thích chụp ảnh hoa."],
+            ["What games do your children play?", "Các con của bạn chơi trò chơi nào?"]
+          ]
+        },
+        {
+          "title": "Cuối tuần của chúng ta",
+          "description": "Nói về lịch rảnh và hoạt động thường làm cuối tuần.",
+          "position": 1,
+          "status": "published",
+          "sentences": [
+            ["We usually visit the market on Sunday.", "Chúng tôi thường đi chợ vào Chủ nhật."],
+            ["I meet my friends at the sports club.", "Tôi gặp bạn bè ở câu lạc bộ thể thao."],
+            ["My parents stay at home on Saturday.", "Bố mẹ tôi ở nhà vào thứ Bảy."],
+            ["Does your family go to the beach?", "Gia đình bạn có đi biển không?"],
+            ["We sometimes have lunch at my aunt's house.", "Đôi khi chúng tôi ăn trưa ở nhà cô tôi."],
+            ["He practices the guitar after breakfast.", "Anh ấy tập đàn ghi-ta sau bữa sáng."],
+            ["They do not work at the weekend.", "Họ không làm việc vào cuối tuần."],
+            ["I clean my room and water the plants.", "Tôi dọn phòng và tưới cây."],
+            ["What time does the match begin?", "Trận đấu bắt đầu lúc mấy giờ?"],
+            ["It begins at half past four.", "Trận đấu bắt đầu lúc bốn giờ rưỡi."]
+          ]
+        },
+        {
+          "title": "Lời mời và phản hồi",
+          "description": "Mời bạn bè tham gia hoạt động và trả lời lịch sự.",
+          "position": 2,
+          "status": "published",
+          "sentences": [
+            ["Would you like to have coffee with us?", "Bạn có muốn uống cà phê cùng chúng tôi không?"],
+            ["That sounds nice, thank you.", "Nghe hay đấy, cảm ơn bạn."],
+            ["Do you want to see a film tonight?", "Tối nay bạn có muốn đi xem phim không?"],
+            ["Sorry, I am busy this evening.", "Xin lỗi, tối nay tôi bận."],
+            ["We can meet at the café at six.", "Chúng ta có thể gặp ở quán cà phê lúc sáu giờ."],
+            ["Can your sister come with you?", "Chị gái bạn có thể đi cùng bạn không?"],
+            ["Yes, she would love to come.", "Được, chị ấy rất muốn đi cùng."],
+            ["Let's play badminton after class.", "Chúng ta chơi cầu lông sau giờ học nhé."],
+            ["I am free on Sunday afternoon.", "Chiều Chủ nhật tôi rảnh."],
+            ["Please call me when you arrive.", "Làm ơn gọi cho tôi khi bạn đến nơi."]
+          ]
+        }
+      ]
     },
     {
-      "textEn": "What is your name?",
-      "translationVi": "Bạn tên là gì?",
-      "chunksEn": ["What is", "your name?"],
-      "position": 10
+      "title": "Thời tiết và kế hoạch",
+      "description": "Mô tả thời tiết, chọn trang phục và nói về kế hoạch gần.",
+      "position": 10,
+      "status": "published",
+      "lessons": [
+        {
+          "title": "Thời tiết và các mùa",
+          "description": "Dùng tính từ đơn giản để nói về thời tiết và mùa trong năm.",
+          "position": 0,
+          "status": "published",
+          "sentences": [
+            ["It is sunny and warm today.", "Hôm nay trời nắng và ấm."],
+            ["The weather is cold in the mountains.", "Thời tiết ở vùng núi lạnh."],
+            ["It often rains here in July.", "Ở đây thường mưa vào tháng Bảy."],
+            ["The sky is cloudy this morning.", "Sáng nay trời nhiều mây."],
+            ["Autumn is my favorite season.", "Mùa thu là mùa tôi yêu thích."],
+            ["We have a lot of wind near the sea.", "Gần biển chỗ chúng tôi có nhiều gió."],
+            ["Is it hot in your city now?", "Bây giờ ở thành phố của bạn có nóng không?"],
+            ["The winter days are short and cool.", "Những ngày mùa đông ngắn và mát."],
+            ["There is snow on the tall hills.", "Có tuyết trên những ngọn đồi cao."],
+            ["The weather is nice for a walk.", "Thời tiết đẹp để đi dạo."]
+          ]
+        },
+        {
+          "title": "Trang phục theo thời tiết",
+          "description": "Chọn quần áo phù hợp với thời tiết và hoạt động ngoài trời.",
+          "position": 1,
+          "status": "published",
+          "sentences": [
+            ["Take an umbrella because it may rain.", "Hãy mang ô vì trời có thể mưa."],
+            ["He wears a warm coat in winter.", "Anh ấy mặc áo khoác ấm vào mùa đông."],
+            ["I need a hat for this sunny day.", "Tôi cần một chiếc mũ cho ngày nắng này."],
+            ["She is wearing a light blue dress.", "Cô ấy đang mặc một chiếc váy xanh nhạt."],
+            ["These shoes are good for a long walk.", "Đôi giày này phù hợp cho chuyến đi bộ dài."],
+            ["The children are playing outside now.", "Bọn trẻ hiện đang chơi ở bên ngoài."],
+            ["Put on your scarf before you go out.", "Hãy quàng khăn trước khi ra ngoài."],
+            ["My brother has a raincoat in his bag.", "Em trai tôi có áo mưa trong túi."],
+            ["We do not need gloves today.", "Hôm nay chúng tôi không cần găng tay."],
+            ["The sun is bright, so wear sunglasses.", "Mặt trời chói chang nên hãy đeo kính râm."]
+          ]
+        },
+        {
+          "title": "Kế hoạch gần",
+          "description": "Nói về dự định đơn giản dựa trên lịch và thời tiết.",
+          "position": 2,
+          "status": "published",
+          "sentences": [
+            ["I am going to visit my cousin tomorrow.", "Ngày mai tôi sẽ đến thăm anh họ."],
+            ["We are going to have lunch in the garden.", "Chúng tôi sẽ ăn trưa trong vườn."],
+            ["She is going to take the early train.", "Cô ấy sẽ đi chuyến tàu sớm."],
+            ["They are going to play tennis after work.", "Họ sẽ chơi quần vợt sau giờ làm."],
+            ["Are you going to stay home tonight?", "Tối nay bạn định ở nhà à?"],
+            ["Yes, I am going to read a new book.", "Đúng vậy, tôi định đọc một quyển sách mới."],
+            ["It is cloudy, so we are taking our coats.", "Trời nhiều mây nên chúng tôi mang theo áo khoác."],
+            ["My friends are going to meet us at noon.", "Bạn bè tôi sẽ gặp chúng tôi vào buổi trưa."],
+            ["He is not going to drive in the snow.", "Anh ấy sẽ không lái xe khi trời có tuyết."],
+            ["What are you going to do this weekend?", "Cuối tuần này bạn định làm gì?"]
+          ]
+        }
+      ]
     },
     {
-      "textEn": "Where are you from?",
-      "translationVi": "Bạn đến từ đâu?",
-      "chunksEn": ["Where are", "you from?"],
-      "position": 11
-    },
-    {
-      "textEn": "I am not a teacher.",
-      "translationVi": "Tôi không phải là giáo viên.",
-      "chunksEn": ["I am not", "a teacher."],
-      "position": 12
-    },
-    {
-      "textEn": "This is my friend, Lan.",
-      "translationVi": "Đây là bạn của tôi, Lan.",
-      "chunksEn": ["This is", "my friend,", "Lan."],
-      "position": 13
-    },
-    {
-      "textEn": "Nice to meet you.",
-      "translationVi": "Rất vui được gặp bạn.",
-      "chunksEn": ["Nice to", "meet you."],
-      "position": 14
+      "title": "Sức khỏe và ôn tập",
+      "description": "Nói về cảm giác không khỏe, xin trợ giúp và ôn các chủ đề A1.",
+      "position": 11,
+      "status": "published",
+      "lessons": [
+        {
+          "title": "Cơ thể và cảm giác",
+          "description": "Gọi tên bộ phận cơ thể và diễn đạt một số triệu chứng cơ bản.",
+          "position": 0,
+          "status": "published",
+          "sentences": [
+            ["I have a headache this morning.", "Sáng nay tôi bị đau đầu."],
+            ["Her throat hurts when she talks.", "Cổ họng cô ấy đau khi nói."],
+            ["My brother has a cold and a cough.", "Em trai tôi bị cảm lạnh và ho."],
+            ["He feels tired after the long trip.", "Anh ấy cảm thấy mệt sau chuyến đi dài."],
+            ["Does your stomach hurt?", "Bạn có bị đau bụng không?"],
+            ["My back hurts after work.", "Lưng tôi đau sau giờ làm."],
+            ["She has a small cut on her hand.", "Cô ấy có một vết cắt nhỏ trên tay."],
+            ["I do not feel well today.", "Hôm nay tôi cảm thấy không khỏe."],
+            ["The doctor is in room number three.", "Bác sĩ ở phòng số ba."],
+            ["Please sit down and drink some water.", "Làm ơn ngồi xuống và uống một chút nước."]
+          ]
+        },
+        {
+          "title": "Xin trợ giúp",
+          "description": "Hỏi thăm đơn giản và yêu cầu giúp đỡ trong tình huống quen thuộc.",
+          "position": 1,
+          "status": "published",
+          "sentences": [
+            ["Can you help me call the clinic?", "Bạn có thể giúp tôi gọi phòng khám không?"],
+            ["I need to see a doctor today.", "Hôm nay tôi cần gặp bác sĩ."],
+            ["What is the matter with your sister?", "Em gái bạn bị làm sao vậy?"],
+            ["She has a fever and feels very cold.", "Em ấy bị sốt và cảm thấy rất lạnh."],
+            ["Please speak slowly; I feel dizzy.", "Làm ơn nói chậm thôi; tôi cảm thấy chóng mặt."],
+            ["The pharmacy is across from the hospital.", "Hiệu thuốc nằm đối diện bệnh viện."],
+            ["You should rest and call your family.", "Bạn nên nghỉ ngơi và gọi cho gia đình."],
+            ["Can I have some water, please?", "Cho tôi xin một ít nước được không?"],
+            ["His friend is waiting outside the room.", "Bạn của anh ấy đang đợi bên ngoài phòng."],
+            ["Thank you for staying with me.", "Cảm ơn bạn đã ở lại cùng tôi."]
+          ]
+        },
+        {
+          "title": "Ôn tập tình huống A1",
+          "description": "Kết hợp thông tin cá nhân, lịch trình, địa điểm và giao tiếp hằng ngày.",
+          "position": 2,
+          "status": "published",
+          "sentences": [
+            ["My name is Hoa, and I live near the station.", "Tên tôi là Hoa và tôi sống gần nhà ga."],
+            ["I usually take the bus to my English class.", "Tôi thường đi xe buýt đến lớp tiếng Anh."],
+            ["My friends meet me at the café on Friday.", "Bạn bè gặp tôi ở quán cà phê vào thứ Sáu."],
+            ["We order soup, rice, and a glass of water.", "Chúng tôi gọi súp, cơm và một cốc nước."],
+            ["The small bookshop is next to the bank.", "Hiệu sách nhỏ ở cạnh ngân hàng."],
+            ["My sister likes music, but I prefer films.", "Chị gái tôi thích âm nhạc, còn tôi thích phim hơn."],
+            ["It is raining, so we are staying inside.", "Trời đang mưa nên chúng tôi ở trong nhà."],
+            ["There are four people in my family.", "Gia đình tôi có bốn người."],
+            ["Could you repeat your phone number, please?", "Bạn có thể nhắc lại số điện thoại của mình không?"],
+            ["We are happy to see you again.", "Chúng tôi rất vui được gặp lại bạn."]
+          ]
+        }
+      ]
     }
   ]
 }

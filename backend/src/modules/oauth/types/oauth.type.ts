@@ -1,6 +1,8 @@
+import { OAuthProviderName } from '@/schemas/oauth.schema';
+
 // oauth/oauth.types.ts
 export interface OAuthProfile {
-  provider: string;
+  provider: OAuthProviderName;
   id: string;
   email?: string;
   emailVerified: boolean;

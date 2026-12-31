@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
-import { OAuthAccount, OAuthAccountDocument } from '@/schemas/oauth.schema';
+import {
+  OAuthAccount,
+  OAuthAccountDocument,
+  OAuthProviderName,
+} from '@/schemas/oauth.schema';
 import {
   CreateOAuthAccountData,
   IOAuthRepository,
@@ -31,7 +35,7 @@ export class OauthRepository implements IOAuthRepository {
   }
 
   async findByProviderAccount(
-    provider: string,
+    provider: OAuthProviderName,
     providerUserId: string,
   ): Promise<OAuthAccountRecord | null> {
     const account = await this.oauthAccountModel
@@ -57,7 +61,7 @@ export class OauthRepository implements IOAuthRepository {
 
   async deleteByUserAndProvider(
     userId: string,
-    provider: string,
+    provider: OAuthProviderName,
   ): Promise<boolean> {
     const result = await this.oauthAccountModel.deleteOne({
       userId: new Types.ObjectId(userId),
